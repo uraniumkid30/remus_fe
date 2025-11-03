@@ -1,0 +1,56 @@
+import {TabsStackScreens} from '@navigation/Tabs';
+import TransactionHistoryScreen from '@features/transaction_history/transaction-history-screen';
+import AddBeneficiary from '@features/home/add-beneficiary';
+import UploadQrCode from '@features/home/upload-qrCode';
+import Receipt from '@features/payment/receipt';
+import CompleteRegistrationScreen from '@features/complete_profile/complete-registration';
+import CardScreen from '@features/complete_profile/cards-screen';
+import TellUsAllAboutYourself from '@features/complete_profile/tell-us-about-yourself-screen';
+import AddWithdrawalAccount from '@features/complete_profile/add-withdrawal-account';
+import AddNewCard from '@features/complete_profile/add-new-card';
+import WithrawFunds from '@features/home/withdraw-funds';
+import PendingWithdrawalScreen from '@features/complete_profile/pending-withdrawl-screen';
+import ConfirmCVV from '@features/payment/confirm-CVV';
+import PaymentMethods from '@features/payment/payment-methods';
+import VerifyOptions from '@features/payment/Verify-options';
+import PayFromHistory from '@features/payment/pay-from-history';
+import AddFundMethod from '../../features/payment/add-fund-method';
+import AddFundPayment from '@features/payment/add-fund-payment';
+import NotificationsScreen from '@features/notifications/notifications-screen';
+import ProfileScreen from '@features/profile/profile-screen';
+import ProfileInformationScreen from '@features/profile/profile-information-screen';
+import ChatScreen from '@features/home/chat-with-us';
+import AllTiersScreen from '@features/profile/all-tiers-screen';
+
+export type AppStackParamList = {
+  Tabs: undefined;
+  TransactionHistory: undefined;
+};
+
+export const AppScreens = [
+  { name: 'Tabs', component: TabsStackScreens, options: {headerShown:false} },
+  { name: 'TransactionHistory', component: TransactionHistoryScreen, options: {headerShown:false} },
+  { name: 'AddBeneficiary', component: AddBeneficiary, options: {headerShown:false} },
+  { name: 'UploadQrCode', component: UploadQrCode, options: {headerShown:false} },
+  { name: 'Receipt', component: Receipt, options: {headerShown:false} },
+  { name: 'CompleteRegistrationScreen', component: CompleteRegistrationScreen, options: {headerShown:false} },
+  { name: 'CardScreen', component: CardScreen, options: {headerShown:false} },
+  { name: 'TellUsAllAboutYourself', component: TellUsAllAboutYourself, options: {headerShown:false} },
+  { name: 'AddWithdrawalAccount', component: AddWithdrawalAccount, options: {headerShown:false} },
+  { name: 'AddNewCard', component: AddNewCard, options: {headerShown:false} },
+  { name: 'WithrawFunds', component: WithrawFunds, options: {headerShown:false} },
+  { name: 'PendingWithdrawalScreen', component: PendingWithdrawalScreen, options: {headerShown:false} },
+  { name: 'ConfirmCVV', component: ConfirmCVV, options: {headerShown:false} },
+  { name: 'PaymentMethods', component: PaymentMethods, options: {headerShown:false} },
+  { name: 'VerifyOptions', component: VerifyOptions, options: {headerShown:false} },
+  { name: 'PayFromHistory', component: PayFromHistory, options: {headerShown:false} },
+  { name: 'AddFundMethod', component: AddFundMethod, options: {headerShown:false} },
+  { name: 'AddFundPayment', component: AddFundPayment, options: {headerShown:false} },
+  { name: 'NotificationsScreen', component: NotificationsScreen, options: {headerShown:false} },
+  { name: 'ProfileScreen', component: ProfileScreen, options: {headerShown:false} },
+  { name: 'ProfileInformationScreen', component: ProfileInformationScreen, options: {headerShown:false} },
+  { name: 'AllTiersScreen', component: AllTiersScreen, options: {headerShown:false} },
+  { name: 'ChatScreen', component: ChatScreen, options: {headerShown:false} },
+];
+
+export default AppScreens;

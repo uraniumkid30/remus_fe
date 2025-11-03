@@ -1,0 +1,41 @@
+import React, {useState} from 'react';
+import {View} from 'react-native';
+import AuthPages from '@features/auth/components/auth-pages';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import PincodeInput from '@shared/components/pincode-input';
+import PrimaryButton from '@shared/components/primary-button';
+
+const VerifyOtp = ({navigation}) => {
+  const [OTP, setOTP] = useState('');
+
+  const handleOtpSubmit = () => {
+    console.log(OTP);
+    navigation.navigate('ResetPasskey');
+  };
+
+  return (
+    <AuthPages type="verifyOtp">
+      <KeyboardAwareScrollView
+        className="w-full px-5 pt-12"
+        contentContainerStyle={{flexGrow: 1}}
+        keyboardShouldPersistTaps="handled">
+        <PincodeInput
+          hidden={true}
+          value={OTP}
+          setValue={setOTP}
+          isOtp
+          // maskValue={'*'}
+        />
+        {/*<PincodeInput passKey={OTP} setPassKey={setOTP} />*/}
+        <View className="h-14" />
+        <PrimaryButton
+          gradient={true}
+          text={'Verify'}
+          handlePress={handleOtpSubmit}
+        />
+      </KeyboardAwareScrollView>
+    </AuthPages>
+  );
+};
+
+export default VerifyOtp;

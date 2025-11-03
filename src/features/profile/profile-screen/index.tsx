@@ -1,0 +1,121 @@
+import React from 'react';
+import {Image, ScrollView, View} from 'react-native';
+import PageWrapper from '@shared/components/page-wrapper';
+import ProfileImage from '@shared/components/profile-image';
+import Text from '@shared/components/text-component';
+import ProfileOption from '@shared/components/profile-option';
+import {SvgXml} from 'react-native-svg';
+import {
+  accountLimitsIcon,
+  accountProfile,
+  blueArrowRight,
+  cardNumberIcon,
+  chevronArrowRight,
+  linkNinIcon,
+  logoutIcon,
+  privacyPolicyIcon,
+  profileShareIcon,
+  profileTransactionHistoryIcon,
+  rateUsIcon,
+  settingsIcon,
+  statementIcon,
+} from '@assets/svgs/SvgConstants.ts';
+import {QRCodeImage} from '@assets/images';
+import styles from '@features/profile/profile-screen/styles.ts';
+import {HelpIconSvg} from '@features/home/HomeSvgs.tsx';
+import {palette} from '@styles/palette.ts';
+
+const ProfileScreen = ({navigation}) => {
+  return (
+    <PageWrapper title={'Profile'}>
+      <View className={'flex-1 -mt-10'}>
+        <ProfileImage showCamera={false} />
+        <Text className={'text-center font-bold'}>Tobi Chinedu</Text>
+        <ScrollView className={'p-1'} showsVerticalScrollIndicator={false}>
+          <View
+            style={styles.shadowStyle}
+            className={'flex flex-row mt-4 items-center  p-4 rounded-xl'}>
+            <Image source={QRCodeImage} className={'h-14 w-14 mr-5'} />
+            <View>
+              <Text className={'mb-2 text-base font-bold text-icon'}>
+                My account Information
+              </Text>
+              <View className={'flex-row items-center gap-x-2'}>
+                <SvgXml xml={blueArrowRight} />
+                <Text className={'text-accent'}>View</Text>
+              </View>
+            </View>
+          </View>
+          <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
+            <ProfileOption
+              leftIcon={<SvgXml xml={accountProfile} />}
+              label={'Profile Information'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+              onPress={() => navigation.navigate('ProfileInformationScreen')}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={profileTransactionHistoryIcon} />}
+              label={'Transaction History'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+              onPress={() => navigation.navigate('TransactionHistory')}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={accountLimitsIcon} />}
+              label={'Upgrade Account Limit'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+            />
+            {/* <ProfileOption
+              leftIcon={<SvgXml xml={cardNumberIcon} />}
+              label={'Bank Cards'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+            /> */}
+            <ProfileOption
+              leftIcon={<SvgXml xml={statementIcon} />}
+              label={'Request Bank Statement'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={linkNinIcon} />}
+              label={'Link NIN'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+            />
+          </View>
+          <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
+            <ProfileOption
+              leftIcon={<HelpIconSvg color={palette.icon} />}
+              label={'Help and Support'}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={profileShareIcon} />}
+              label={'Share App'}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={rateUsIcon} />}
+              label={'Rate Us'}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={privacyPolicyIcon} />}
+              label={'Privacy Policy'}
+            />
+          </View>
+          <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
+            <ProfileOption
+              leftIcon={<SvgXml xml={settingsIcon} />}
+              label={'Settings'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={logoutIcon} />}
+              label={'Logout'}
+              labelStyes={'text-notification'}
+            />
+          </View>
+
+          <View className={'h-8'} />
+        </ScrollView>
+      </View>
+    </PageWrapper>
+  );
+};
+
+export default ProfileScreen;
