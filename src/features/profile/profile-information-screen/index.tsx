@@ -1,20 +1,23 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import styles from './styles';
-import {Image, Pressable, ScrollView, View} from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
 import ProfileImage from '@shared/components/profile-image';
 import Text from '@shared/components/text-component';
-import {SvgXml} from 'react-native-svg';
+import { SvgXml } from 'react-native-svg';
 import {
   accountProfile,
   blueChevronArrowDown,
+  bvnIcon,
   dateofBirth,
   gender,
+  hideIcon,
   locatioIcon,
   profileEditIcon,
+  unSeenIcon,
 } from '@assets/svgs/SvgConstants.ts';
 import ProfileOption from '@shared/components/profile-option';
 import PageWrapper from '@shared/components/page-wrapper';
-import {PhoneIcon} from '@assets/images';
+import { PhoneIcon } from '@assets/images';
 import SecondaryButton from '@shared/components/secondary-button';
 import PrimaryButton from '@shared/components/primary-button';
 import AccountLimitCarousel from '@features/auth/components/account-limit-tier-card';
@@ -28,9 +31,13 @@ const ProfileInformationScreen = () => {
     tier: 1,
     birthdate: 'March 2, 1985',
     gender: 'Female',
+    bvnMasked: '*******3443',
+    bvn: '89067583443',
   };
 
   const [showMore, setShowMore] = useState<boolean>(false);
+  const [showBvn, setShowBvn] = useState(false);
+
 
   return (
     <PageWrapper title={'Profile'}>
@@ -54,6 +61,15 @@ const ProfileInformationScreen = () => {
               label={profileInfo.phoneNumber}
             />
             <ProfileOption
+              leftIcon={<SvgXml xml={bvnIcon} />}
+              label={showBvn ? profileInfo.bvn : profileInfo.bvnMasked}
+              sideIcon={
+                <Pressable onPress={() => setShowBvn(prev => !prev)}>
+                  <SvgXml xml={showBvn ? unSeenIcon : unSeenIcon} />
+                </Pressable>
+              }
+            />
+            <ProfileOption
               leftIcon={<SvgXml xml={locatioIcon} />}
               label={profileInfo.address}
             />
@@ -73,7 +89,8 @@ const ProfileInformationScreen = () => {
               onPress={() => {
                 setShowMore(showMore => !showMore);
               }}
-              className={'mt-2 flex-row items-center'}>
+              className={'mt-2 flex-row items-center'}
+            >
               <Text className={'text-accent mr-2'}>{`See ${
                 showMore ? 'less' : 'all'
               } Information`}</Text>

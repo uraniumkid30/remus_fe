@@ -13,8 +13,8 @@ const navigation = useNavigation()
   }
 
   return (
-    <TouchableOpacity style={styles.boxShadow} className="flex-row bg-white  py-1.5 px-2.5  rounded-full justify-center items-center" onPress={handleWithdrawNav}>
-      <View className="flex-row items-center">
+    <TouchableOpacity className="py-1.5 px-2.5  rounded-full justify-center items-center" onPress={handleWithdrawNav}>
+      <View className="items-center">
         <View style={styles.withdrawShadow} className="w-11 h-11 p-2.5 mr-2 rounded-full justify-center items-center">
           <WithdrawIconSvg />
         </View>

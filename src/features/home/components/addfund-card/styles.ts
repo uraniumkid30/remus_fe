@@ -3,13 +3,8 @@ import {Platform, StyleSheet} from 'react-native';
 const styles = StyleSheet.create({
     addShadow: {
         backgroundColor: 'rgba(50, 249, 0, 0.10)',
-        shadowColor: 'rgba(31, 220, 0, 0.1)',
-        shadowOffset: {
-            width: 0,
-            height: 4,
-        },
-        shadowRadius: 4,
-        shadowOpacity: 1,
+        // borderRadius: '50%',
+        marginBottom: 4
     },
     boxShadow: Platform.select({
         ios: {

@@ -416,7 +416,7 @@ const ChatScreen = ({navigation}) => {
                 text="Chat with Us"
                 shouldHaveFlex={false}
                 hasIcon={true}
-                className="w-48 mt-6"
+                // className="w-48 mt-6"
                 icon={mail}
                 handlePress={handleChatWithUs}
               />

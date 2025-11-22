@@ -27,10 +27,10 @@ const TransactionHistoryCard = ({ item, source }: ITransactionCard) => {
   return (
     <Pressable onPress={handlePress} className="bg-white mb-2 w-full  flex-row justify-between items-center py-3 px-4">
       <View className="flex-row items-center">
-        {item?.type === 'Debit' ? (<View className="w-11 h-11 p-2.5 mr-2 rounded-2xl justify-center bg-[#ff7ccb33] items-center ">
+        {item?.type === 'Debit' ? (<View className="w-11 h-11 p-2.5 mr-2 justify-center bg-[#ff7ccb33] items-center " style={{borderRadius: '100%'}}>
           <DebitTransactionIconSvg />
         </View>) : (
-          <View className="w-11 h-11 p-2.5 mr-2 rounded-2xl justify-center bg-[#32f9001a] items-center ">
+          <View className="w-11 h-11 p-2.5 mr-2 justify-center bg-[#32f9001a] items-center " style={{borderRadius: '100%'}}>
             <CreditTransactionIconSvg />
           </View>
         )}

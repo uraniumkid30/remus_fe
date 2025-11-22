@@ -1,17 +1,21 @@
 import React from 'react';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {NavigationContainer} from '@react-navigation/native';
-import {AuthScreens} from './AuthStack';
-import {AppScreens} from './AppStack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { NavigationContainer } from '@react-navigation/native';
+import { AuthScreens } from './AuthStack';
+import { AppScreens } from './AppStack';
 import FlashMessage from 'react-native-flash-message';
-import {RootState, useAppSelector} from '@shared/state/store.ts';
+import { RootState, useAppSelector } from '@shared/state/store.ts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const Stack = createNativeStackNavigator();
 
 const RootNavigator = () => {
-  const  isLoggedIn = useAppSelector<boolean>((state: RootState) => state.auth.isLoggedIn);
 
-  console.log("ISLOGGEDIN", isLoggedIn);
+  const isLoggedIn = useAppSelector<boolean>(
+    (state: RootState) => state.auth.isLoggedIn,
+  );
+
+  console.log('ISLOGGEDIN', isLoggedIn);
 
   return (
     <>
@@ -20,13 +24,15 @@ const RootNavigator = () => {
           screenOptions={{
             animation: 'slide_from_right',
             animationDuration: 10,
-            contentStyle: {backgroundColor: 'white'},
+            contentStyle: { backgroundColor: 'white'},
             animationTypeForReplace: 'push',
             headerShown: false,
+
             // customAnimationOnGesture: true,
-          }}>
+          }}
+        >
           {isLoggedIn
-            ? AppScreens?.map(({name, component, options}) => (
+            ? AppScreens?.map(({ name, component, options }) => (
                 <Stack.Screen
                   key={name}
                   name={name}
@@ -34,7 +40,7 @@ const RootNavigator = () => {
                   options={options}
                 />
               ))
-            : AuthScreens?.map(({name, component, options}) => (
+            : AuthScreens?.map(({ name, component, options }) => (
                 <Stack.Screen
                   key={name}
                   name={name}

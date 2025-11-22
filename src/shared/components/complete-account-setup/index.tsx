@@ -16,11 +16,11 @@ const CompleteAccountSetup = ({}) => {
         imageStyle={styles.backgroundImageStyle}>
         <View style={styles.content}>
           <View style={styles.textContainer}>
-            <Text style={styles.title}>Complete setting up your account !</Text>
+            <Text style={styles.title}>Finish setting up your account</Text>
             <PrimaryButton
               isFull={false}
               gradient={true}
-              text="Complete"
+              text="Finish >"
               handlePress={() =>
                 navigation.navigate('CompleteRegistrationScreen')
               }

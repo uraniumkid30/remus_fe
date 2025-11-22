@@ -111,7 +111,7 @@ const SingleScreen = ({ step, menu, setStep }: ISingleScreen) => {
               <View className="flex-row justify-between space-x-4">
                 <View className="flex-1">
                   <PrimaryButton
-                    handlePress={handlePress}
+                    handlePress={() => navigation.navigate('SignupScreen')}
                     text="Sign Up"
                     gradient={true}
                   />

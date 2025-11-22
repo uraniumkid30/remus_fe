@@ -1,14 +1,14 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import styles from './styles';
 import {
   FlatList,
   Pressable,
-  SafeAreaView,
   ScrollView,
+  StatusBar,
   Text,
   View,
 } from 'react-native';
-import {AddIconSvg} from '@features/home/HomeSvgs.tsx';
+import { AddIconSvg } from '@features/home/HomeSvgs.tsx';
 import AddFundCard from '@features/home/components/addfund-card';
 import WithdrawCard from '@features/home/components/withdraw-card';
 import WalletCard from '@features/home/components/wallet-card';
@@ -16,28 +16,30 @@ import HomeHeader from '@features/home/components/home-header';
 import TransactionHistoryComponent from '@features/home/components/transaction-history-component';
 import CompleteAccountSetup from '@shared/components/complete-account-setup';
 import BottomSheet from '@shared/components/bottom-sheet';
-import {SvgXml} from 'react-native-svg';
-import {bank} from '@assets/svgs/SvgConstants';
+import { SvgXml } from 'react-native-svg';
+import { bank } from '@assets/svgs/SvgConstants';
+import RequestPayment from '../components/request-payment';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const beneficiaries = [
-  'mary',
-  'deola',
-  'john',
-  'nifemi',
-  'aluko',
+  'Mary',
+  'Deola',
+  'John',
+  'Nifemi',
+  'Aluko',
   'Damola',
-  'mary',
-  'deola',
-  'john',
-  'nifemi',
-  'aluko',
-  'aniyi',
-  'mary',
-  'deola',
-  'john',
-  'nifemi',
+  'Mary',
+  'Deola',
+  'John',
+  'Nifemi',
+  'Aluko',
+  'Aniyi',
+  'Mary',
+  'Deola',
+  'John',
+  'Nifemi',
   'Aderonmu',
-  'aniyi',
+  'Aniyi'
 ];
 
 const fundOptions = [
@@ -61,7 +63,10 @@ const fundOptions = [
   },
 ];
 
-const HomeScreen = ({navigation}) => {
+const HomeScreen = ({ navigation }) => {
+
+    const insets = useSafeAreaInsets();
+
   const [modalVisible, setModalVisible] = useState(false);
   const handleOpenBottomSheet = () => {
     setModalVisible(true);
@@ -69,14 +74,16 @@ const HomeScreen = ({navigation}) => {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FBFDFF]">
+      <StatusBar />
       <View className="flex-1 pt-3 bg-[#FBFDFF] px-5">
         <HomeHeader />
         <WalletCard />
+        <CompleteAccountSetup />
         <View className="flex-row mb-5 justify-evenly items-center">
           <AddFundCard onPress={handleOpenBottomSheet} />
           <WithdrawCard />
+          <RequestPayment />
         </View>
-        <CompleteAccountSetup />
         <View className="my-3">
           <View>
             <View className="justify-between items-center flex-row">
@@ -93,10 +100,12 @@ const HomeScreen = ({navigation}) => {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            className="mt-2 z-30">
+            className="mt-2 z-30"
+          >
             <Pressable
               onPress={() => navigation.navigate('AddBeneficiary')}
-              className="py-2 px-3 mr-2 flex-row items-center justify-center rounded-full bg-[#EEF7FD]">
+              className="py-2 px-3 mr-2 flex-row items-center justify-center rounded-full bg-[#EEF7FD]"
+            >
               <AddIconSvg color="#0099FF" />
               <Text className="font-[Lato-700] text-[#0099FF] text-xs">
                 Add
@@ -105,9 +114,10 @@ const HomeScreen = ({navigation}) => {
             {beneficiaries.map((val, index) => (
               <View
                 key={val + index}
-                className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]">
+                className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]"
+              >
                 <Pressable>
-                  <Text className="font-[Lato-700] text-xs">{val}</Text>
+                  <Text className="font-[Lato-700] font-bold text-xs">{val}</Text>
                 </Pressable>
               </View>
             ))}
@@ -127,28 +137,37 @@ const HomeScreen = ({navigation}) => {
                 <Pressable
                   onPress={() => {
                     setModalVisible(false);
-                  }}>
+                  }}
+                >
                   <Text style={styles.closeText}>Close</Text>
                 </Pressable>
               </View>
               <Text style={styles.subtitle}>
                 Select a method to fund your wallet
               </Text>
-              <View  className={'h-5'}/>
+              <View className={'h-5'} />
               <FlatList
                 data={fundOptions}
                 keyExtractor={item => item.id}
-                renderItem={({item}) => (
+                renderItem={({ item }) => (
                   <Pressable
                     style={styles.option}
                     onPress={() => {
                       setModalVisible(false);
                       if (item.screen === 'CardScreen') {
-                        navigation.navigate(item.screen, { title: 'Fund With Cards', subtitle: 'Select a card to fund account', context: "fundWithCard"});
+                        navigation.navigate(item.screen, {
+                          title: 'Fund With Cards',
+                          subtitle: 'Select a card to fund account',
+                          context: 'fundWithCard',
+                        });
                       } else {
-                        navigation.navigate(item.screen, {type: item.id === '1' ? 'bank_transfer' : 'request_fund'});
+                        navigation.navigate(item.screen, {
+                          type:
+                            item.id === '1' ? 'bank_transfer' : 'request_fund',
+                        });
                       }
-                    }}>
+                    }}
+                  >
                     {item.icon}
                     <Text style={styles.optionText}>{item.label}</Text>
                   </Pressable>

@@ -12,12 +12,12 @@ const styles = StyleSheet.create({
             shadowOpacity: 1,
         },
         android: {
-            elevation: 4,
+            elevation: 1,
             backgroundColor: '#fff',
         },
         default: {
             // Optional default values if none of the platforms match
-            shadowColor: 'black',
+            shadowColor: '#fff',
             shadowOffset: { width: 0, height: 0 },
             shadowRadius: 0,
             shadowOpacity: 0,

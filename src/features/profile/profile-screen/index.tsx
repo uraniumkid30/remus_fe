@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, ScrollView, View} from 'react-native';
+import {Image, Pressable, ScrollView, View} from 'react-native';
 import PageWrapper from '@shared/components/page-wrapper';
 import ProfileImage from '@shared/components/profile-image';
 import Text from '@shared/components/text-component';
@@ -32,9 +32,11 @@ const ProfileScreen = ({navigation}) => {
         <ProfileImage showCamera={false} />
         <Text className={'text-center font-bold'}>Tobi Chinedu</Text>
         <ScrollView className={'p-1'} showsVerticalScrollIndicator={false}>
-          <View
+          <Pressable
             style={styles.shadowStyle}
-            className={'flex flex-row mt-4 items-center  p-4 rounded-xl'}>
+            className={'flex flex-row mt-4 items-center  p-4 rounded-xl'}
+            onPress ={()=>{navigation.navigate('QRCodeGenerated', {screenType: 'profile'})}}
+            >
             <Image source={QRCodeImage} className={'h-14 w-14 mr-5'} />
             <View>
               <Text className={'mb-2 text-base font-bold text-icon'}>
@@ -45,7 +47,7 @@ const ProfileScreen = ({navigation}) => {
                 <Text className={'text-accent'}>View</Text>
               </View>
             </View>
-          </View>
+          </Pressable>
           <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
             <ProfileOption
               leftIcon={<SvgXml xml={accountProfile} />}

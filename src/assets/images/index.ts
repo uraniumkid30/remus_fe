@@ -27,6 +27,7 @@ export const PinkCardBg = require('../images/pink-card-background.png');
 export const BlueCardBg = require('../images/sky-blue-card-background.png');
 export const ProfileImageUpload = require('../images/profile-image.png');
 export const QRCodeImage = require('../images/qr-code.png');
+export const QRGeneratedCodeImage = require('../images/generated-qr.png');
 export const ActiveBackgroundImage = require('../images/active-background.png');
 export const TranssactionImage2 = require('../images/transaction2.png');
 export const ContactUsImage = require('../images/contactUs.png');
