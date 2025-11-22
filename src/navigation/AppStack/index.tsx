@@ -21,6 +21,7 @@ import ProfileScreen from '@features/profile/profile-screen';
 import ProfileInformationScreen from '@features/profile/profile-information-screen';
 import ChatScreen from '@features/home/chat-with-us';
 import AllTiersScreen from '@features/profile/all-tiers-screen';
+import RequestPaymentScreen from '@features/home/request-payment-screen';
 
 export type AppStackParamList = {
   Tabs: undefined;
@@ -51,6 +52,7 @@ export const AppScreens = [
   { name: 'ProfileInformationScreen', component: ProfileInformationScreen, options: {headerShown:false} },
   { name: 'AllTiersScreen', component: AllTiersScreen, options: {headerShown:false} },
   { name: 'ChatScreen', component: ChatScreen, options: {headerShown:false} },
+  { name: 'RequestPaymentScreen', component: RequestPaymentScreen, options: {headerShown:false} },
 ];
 
 export default AppScreens;

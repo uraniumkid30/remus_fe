@@ -9,7 +9,7 @@ import { useNavigation } from '@react-navigation/native';
 const RequestPayment = () => {
 const navigation = useNavigation()
   const handleWithdrawNav = () => {
-    navigation.navigate('WithrawFunds')
+    navigation.navigate('RequestPaymentScreen')
   }
 
   return (
