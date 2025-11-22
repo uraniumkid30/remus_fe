@@ -38,7 +38,7 @@ const RequestPaymentScreen = ({navigation}) => {
         <PrimaryButton
           gradient={true}
           text={'Generate QR code'}
-          handlePress={() => {navigation.navigate('QRCodeGenerated')}}
+          handlePress={() => {navigation.navigate('QRCodeGenerated', {screenType: 'request'})}}
         />
       </View>
     </PageWrapper>
