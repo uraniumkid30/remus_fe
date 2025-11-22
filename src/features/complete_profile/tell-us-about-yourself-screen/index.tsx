@@ -90,10 +90,10 @@ const TellUsAllAboutYourself = () => {
   return (
     <AuthPages type="kyc">
       <KeyboardAwareScrollView
-        className="w-full px-5 pb-7 font-[Lato]"
+        className="w-full px-5 pb-7 font-[Lato] -mt-12"
         contentContainerStyle={{flexGrow: 1}}
         keyboardShouldPersistTaps="handled">
-        <ProfileImage />
+        <ProfileImage showCamera={false}  borderColor='#FFFFFF' borderWidth={8}/>
 
         <View className={'h-5'} />
 

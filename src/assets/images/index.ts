@@ -34,3 +34,4 @@ export const ContactUsImage = require('../images/contactUs.png');
 export const EmptyBeneficiary = require('../images/empty_beneficiary_list.png');
 export const EmptyNotificationImage = require('../images/undraw_feeling_happy_jymo.png');
 export const FaceVerificationImage = require('../images/face-verification-image.png')
+export const ContactUsImage1 = require('../images/contact-us-image.png');

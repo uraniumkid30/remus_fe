@@ -7,7 +7,7 @@ import {View, Text, Image, Platform} from 'react-native';
 import {HelpIconSvg, HomeIconSvg} from '@features/home/HomeSvgs.tsx';
 import {
   ActiveBackgroundImage,
-  ContactUsImage,
+  ContactUsImage1,
   TranssactionImage2,
 } from '@assets/images';
 import PaymentMethods from '@features/payment/payment-methods';
@@ -137,7 +137,7 @@ export const More = ({navigation}) => {
       subtitle="We want to hear from you">
       <View>
         <View style={styles.imageContainer}>
-          <Image source={ContactUsImage} style={styles.imageSize} />
+          <Image source={ContactUsImage1} style={styles.imageSize} />
         </View>
         <View style={styles.secondSection}>
           <Text style={styles.label}>Reach Us on by the following means:</Text>

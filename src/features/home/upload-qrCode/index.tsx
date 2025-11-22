@@ -1,31 +1,31 @@
-import React, {useMemo, useState} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import styles from './styles';
 import Text from '@shared/components/text-component';
 import PageWrapper from '@shared/components/page-wrapper';
-import Svg, {Rect, SvgXml} from 'react-native-svg';
-import {palette} from '@styles/palette.ts';
-import {addCircleSvg} from '@assets/svgs/SvgConstants.ts';
+import Svg, { Rect, SvgXml } from 'react-native-svg';
+import { palette } from '@styles/palette.ts';
+import { addCircleSvg } from '@assets/svgs/SvgConstants.ts';
 import QrScanResultComponent from '@shared/components/qr-scan-result-component';
 import PrimaryButton from '@shared/components/primary-button';
 import StatusBottomSheet from '@shared/components/status-bottom-sheet';
 import InputFieldWithLabel from '@shared/components/input-field-with-label';
 import TransactionDetailsCard from '@shared/components/transaction-detais-card';
 import NameInput from '@shared/components/name-input';
-import {useAppDispatch} from '@shared/state/store.ts';
-// import QRCodeScanner from 'react-native-qrcode-scanner';
-// import { RNCamera } from 'react-native-camera';
-import {setVerifiedActionMethod} from '@features/payment/paymentSlices/onPaymentVerify.ts';
+import { useAppDispatch } from '@shared/state/store.ts';
+import QrScanner from '@shared/components/qr-scanner';
+import { setVerifiedActionMethod } from '@features/payment/paymentSlices/onPaymentVerify.ts';
 
-const UploadQrCode = ({navigation, route}) => {
+const UploadQrCode = ({ navigation, route }) => {
   const isPayment = route?.params?.isPayment;
   const isCamera = route?.params?.isCamera;
   const existingDetails = route?.params?.details;
-  console.log('ISCAMERA: ', isCamera);
+  console.log('existingDetails: ', existingDetails);
   const [accountConfirmed, setAccountConfirmed] = useState<boolean>(
     !!existingDetails,
   );
   const [status, setStatus] = useState<boolean>(true);
+  const [userDetails, setUserDetails] = useState(existingDetails || {});
   const [amount, setAmount] = useState(existingDetails?.amount || '');
   const [statusVisible, setStatusVisible] = useState<boolean>(false);
   const [description, setDescription] = useState<string>('');
@@ -36,7 +36,7 @@ const UploadQrCode = ({navigation, route}) => {
     if (isPayment) {
       dispatch(
         setVerifiedActionMethod(() =>
-          navigation.navigate('PendingWithdrawalScreen', {isPayment: true}),
+          navigation.navigate('PendingWithdrawalScreen', { isPayment: true }),
         ),
       );
       navigation.navigate('VerifyOptions');
@@ -65,38 +65,27 @@ const UploadQrCode = ({navigation, route}) => {
     return text;
   }, [isPayment, status]);
 
-  // const ScanComponent = () => {
-  //   const onSuccess = (e) => {
-  //     Linking.openURL(e.data).catch(err =>
-  //       console.error('An error occurred', err)
-  //     );
-  //   };
-  //
-  //   return (
-  //     <QRCodeScanner
-  //       onRead={onSuccess}
-  //       flashMode={RNCamera.Constants.FlashMode.auto}
-  //       topContent={
-  //         <Text>
-  //           Scan a QR code to proceed.
-  //         </Text>
-  //       }
-  //     />
-  //   );
-  // };
+  useEffect(() => {
+    if (userDetails && Object.keys(userDetails).length > 0) {
+      console.log('====================================');
+      console.log('User Details:', userDetails);
+      console.log('====================================');
+    }
+  }, [userDetails])
+
 
   return (
     <PageWrapper
-      title={accountConfirmed ? undefined : 'Upload QR code'}
-      subtitle={'Upload QR code directly from your device'}
+      title={accountConfirmed ? undefined : isCamera ? "Scan to Pay" : 'Upload QR code'}
+      subtitle={isCamera ? 'Keep QR code within the frame to scan' : 'Upload QR code directly from your device'}
       leftContent={<Text className={'underline'}>Need help?</Text>}>
       <ScrollView className={'p-1'} showsVerticalScrollIndicator={false}>
         {accountConfirmed ? (
           <>
             <QrScanResultComponent
               status={status}
-              name={existingDetails?.name}
-              image={existingDetails?.image}
+              name={`${userDetails?.first_name} ${userDetails?.last_name}`}
+              image={userDetails?.image}
             />
             <View className={isPayment && status ? 'h-3' : 'h-6'} />
             {isPayment && status && (
@@ -131,13 +120,20 @@ const UploadQrCode = ({navigation, route}) => {
             <View className={'h-7'} />
           </>
         ) : isCamera ? (
-          // <ScanComponent />
-          <Text>Hello</Text>
+          <QrScanner
+            onScan={(data) => {
+              console.log('QR Code scanned:', data);
+              setUserDetails(JSON.parse(data));
+              // Process the scanned QR code data here
+              // For example: setAccountConfirmed(true) or navigate with the data
+              setAccountConfirmed(true);
+            }}
+          />
         ) : (
           <Pressable
             onPress={() => setAccountConfirmed(true)}
             className={''}
-            style={{alignItems: 'center', flex: 1}}>
+            style={{ alignItems: 'center', flex: 1 }}>
             <Svg height="280" width="100%">
               <Rect
                 x="0"
@@ -171,7 +167,7 @@ const UploadQrCode = ({navigation, route}) => {
           statusDescription={
             status ? 'Beneficiary is added' : 'Couldn’t process your request'
           }
-          afterHide={() => {}}
+          afterHide={() => { }}
           setAction={() => {
             setStatusVisible(false);
           }}
