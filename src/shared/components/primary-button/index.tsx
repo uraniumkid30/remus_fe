@@ -25,11 +25,7 @@ const PrimaryButton = ({ text, gradient, handlePress, isFull = true, loading = f
   if (gradient) {
     return (
       <Pressable onPress={handlePress}>
-        <LinearGradient
-          colors={['#09F', '#007CCF']}
-          start={{x: 0, y: 0.2}}
-          end={{x: 1, y: 0.8}}
-          locations={[0.3, 0.5]}
+        <View
           className={
             isFull ?
             'flex w-full h-14 bg-white justify-center items-center rounded-full' : 'bg-white h-10 rounded-full justify-center items-center self-start'
@@ -47,7 +43,7 @@ const PrimaryButton = ({ text, gradient, handlePress, isFull = true, loading = f
               {icon && iconPosition === 'right' && icon}
             </View>
           )}
-        </LinearGradient>
+        </View>
       </Pressable>
     );
   } else {

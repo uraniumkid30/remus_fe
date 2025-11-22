@@ -1,13 +1,13 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './styles';
-import {Image, Pressable, StatusBar, Text, View} from 'react-native';
+import { Image, Pressable, StatusBar, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Button from '@shared/components/button';
-import {SvgXml} from 'react-native-svg';
-import {chevronWhiteArrowBack} from '@assets/svgs/SvgConstants.ts';
-import {useNavigation} from '@react-navigation/native';
-import {useAppDispatch} from '@shared/state/store.ts';
-import {setHasDoneOnboarding} from '@features/auth/slices/appState.ts';
+import { SvgXml } from 'react-native-svg';
+import { chevronWhiteArrowBack } from '@assets/svgs/SvgConstants.ts';
+import { useNavigation } from '@react-navigation/native';
+import { useAppDispatch } from '@shared/state/store.ts';
+import { setHasDoneOnboarding } from '@features/auth/slices/appState.ts';
 import {
   LineWaves,
   OnboardingImage1,
@@ -33,7 +33,7 @@ const ScreenMenu = {
   },
 };
 
-const ProgressBar = ({step}: {step: number}) => {
+const ProgressBar = ({ step }: { step: number }) => {
   return (
     <View className="w-fit h-fit mx-auto mb-8 flex-row">
       <View
@@ -57,11 +57,11 @@ const ProgressBar = ({step}: {step: number}) => {
 
 interface ISingleScreen {
   step: number;
-  menu: {text: string; subText?: string; image: any};
+  menu: { text: string; subText?: string; image: any };
   setStep: React.Dispatch<React.SetStateAction<number>>;
 }
 
-const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
+const SingleScreen = ({ step, menu, setStep }: ISingleScreen) => {
   const navigation = useNavigation();
   const handlePress = () => {
     if (step === 3) {
@@ -83,12 +83,14 @@ const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
       </View>
       <View
         // colors={['#0099ff00', '#FFFFFF']}
-        className="flex-1 justify-center">
+        className="flex-1 justify-center"
+      >
         <Pressable
           className="cursor-pointer"
           onPress={() => {
             navigation.navigate('Test');
-          }}></Pressable>
+          }}
+        ></Pressable>
         {/* <Image source={LineWaves} className="w-full h-1/4 mt-auto" /> */}
         <View className="z-20 absolute w-full px-5 pt-5 bottom-20 bg-[#FFFFFF]">
           <Text className="font-[Lato-700]  w-5/6 mx-auto text-xl font-bold text-center text-black">
@@ -107,13 +109,16 @@ const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
               <View className="flex-row justify-between space-x-4">
                 <View className="flex-1">
                   <PrimaryButton
-                    handlePress={handlePress}
+                    handlePress={() => navigation.navigate('SignupScreen')}
                     text="Sign Up"
                     gradient={true}
                   />
                 </View>
                 <View className="flex-1">
-                  <SecondaryButton handlePress={handlePress} text="Sign In" />
+                  <SecondaryButton
+                    handlePress={() => navigation.navigate('SignInOptions')}
+                    text="Sign In"
+                  />
                 </View>
               </View>
             ) : (
