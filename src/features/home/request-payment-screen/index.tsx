@@ -7,7 +7,7 @@ import { transactionIDIcon } from '@assets/svgs/SvgConstants';
 import styles from './styles';
 import PrimaryButton from '@shared/components/primary-button';
 
-const RequestPaymentScreen = () => {
+const RequestPaymentScreen = ({navigation}) => {
   const [amount, setAmount] = useState('');
 
   return (
@@ -38,7 +38,7 @@ const RequestPaymentScreen = () => {
         <PrimaryButton
           gradient={true}
           text={'Generate QR code'}
-          handlePress={() => {}}
+          handlePress={() => {navigation.navigate('QRCodeGenerated')}}
         />
       </View>
     </PageWrapper>
