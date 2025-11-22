@@ -13,8 +13,7 @@ import InputFieldWithLabel from '@shared/components/input-field-with-label';
 import TransactionDetailsCard from '@shared/components/transaction-detais-card';
 import NameInput from '@shared/components/name-input';
 import {useAppDispatch} from '@shared/state/store.ts';
-// import QRCodeScanner from 'react-native-qrcode-scanner';
-// import { RNCamera } from 'react-native-camera';
+import QrScanner from '@shared/components/qr-scanner';
 import {setVerifiedActionMethod} from '@features/payment/paymentSlices/onPaymentVerify.ts';
 
 const UploadQrCode = ({navigation, route}) => {
@@ -65,30 +64,10 @@ const UploadQrCode = ({navigation, route}) => {
     return text;
   }, [isPayment, status]);
 
-  // const ScanComponent = () => {
-  //   const onSuccess = (e) => {
-  //     Linking.openURL(e.data).catch(err =>
-  //       console.error('An error occurred', err)
-  //     );
-  //   };
-  //
-  //   return (
-  //     <QRCodeScanner
-  //       onRead={onSuccess}
-  //       flashMode={RNCamera.Constants.FlashMode.auto}
-  //       topContent={
-  //         <Text>
-  //           Scan a QR code to proceed.
-  //         </Text>
-  //       }
-  //     />
-  //   );
-  // };
-
   return (
     <PageWrapper
-      title={accountConfirmed ? undefined : 'Upload QR code'}
-      subtitle={'Upload QR code directly from your device'}
+      title={accountConfirmed ? undefined : isCamera ? "Scan to Pay" : 'Upload QR code'}
+      subtitle={isCamera ? 'Keep QR code within the frame to scan' : 'Upload QR code directly from your device'}
       leftContent={<Text className={'underline'}>Need help?</Text>}>
       <ScrollView className={'p-1'} showsVerticalScrollIndicator={false}>
         {accountConfirmed ? (
@@ -131,8 +110,14 @@ const UploadQrCode = ({navigation, route}) => {
             <View className={'h-7'} />
           </>
         ) : isCamera ? (
-          // <ScanComponent />
-          <Text>Hello</Text>
+          <QrScanner
+            onScan={(data) => {
+              console.log('QR Code scanned:', data);
+              // Process the scanned QR code data here
+              // For example: setAccountConfirmed(true) or navigate with the data
+              setAccountConfirmed(true);
+            }}
+          />
         ) : (
           <Pressable
             onPress={() => setAccountConfirmed(true)}

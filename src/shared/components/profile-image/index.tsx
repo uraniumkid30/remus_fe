@@ -6,7 +6,7 @@ import {SvgXml} from 'react-native-svg';
 import styles from './styles';
 import {ProfileImageUpload} from '@assets/images';
 
-const ProfileImage = ({showCamera = true}: {showCamera?: boolean}) => {
+const ProfileImage = ({ showCamera = true, borderColor, borderWidth }: { showCamera?: boolean, borderColor?: string, borderWidth?: number}) => {
   const [imageUri, setImageUri] = useState('');
 
   // const selectImage = () => {
@@ -56,7 +56,7 @@ const ProfileImage = ({showCamera = true}: {showCamera?: boolean}) => {
   };
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={selectImage} style={styles.profileContainer}>
+      <TouchableOpacity onPress={selectImage} style={[styles.profileContainer, borderColor && {borderColor}, borderWidth !== undefined && {borderWidth}]}>
         <Image
           source={imageUri ? {uri: imageUri} : ProfileImageUpload}
           style={styles.profileImage}

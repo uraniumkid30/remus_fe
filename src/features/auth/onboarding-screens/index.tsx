@@ -1,21 +1,17 @@
-import React, {useEffect, useState} from 'react';
-import styles from './styles';
-import {Image, Pressable, StatusBar, Text, View} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import Button from '@shared/components/button';
-import {SvgXml} from 'react-native-svg';
-import {chevronWhiteArrowBack} from '@assets/svgs/SvgConstants.ts';
-import {useNavigation} from '@react-navigation/native';
-import {useAppDispatch} from '@shared/state/store.ts';
-import {setHasDoneOnboarding} from '@features/auth/slices/appState.ts';
 import {
-  LineWaves,
   OnboardingImage1,
   OnboardingImage2,
-  OnboardingImage3,
+  OnboardingImage3
 } from '@assets/images';
-import SecondaryButton from '@shared/components/secondary-button';
+import { setHasDoneOnboarding } from '@features/auth/slices/appState.ts';
+import { useNavigation } from '@react-navigation/native';
 import PrimaryButton from '@shared/components/primary-button';
+import SecondaryButton from '@shared/components/secondary-button';
+import { useAppDispatch } from '@shared/state/store.ts';
+import React, { useEffect, useState } from 'react';
+import { Image, Pressable, StatusBar, Text, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import styles from './styles';
 
 const ScreenMenu = {
   one: {
@@ -33,23 +29,20 @@ const ScreenMenu = {
   },
 };
 
-const ProgressBar = ({step}: {step: number}) => {
+const ProgressBar = ({ step }: { step: number }) => {
   return (
     <View className="w-fit h-fit mx-auto mb-8 flex-row">
       <View
-        className={`h-2 mr-2 ${step !== 1 ? 'w-2' : 'w-10'} rounded-full ${
-          step === 1 ? 'bg-black' : 'bg-[#999999]'
-        }`}
+        className={`h-2 mr-2 ${step !== 1 ? 'w-2' : 'w-10'} rounded-full ${step === 1 ? 'bg-black' : 'bg-[#999999]'
+          }`}
       />
       <View
-        className={`h-2 mr-2 ${step !== 2 ? 'w-2' : 'w-10'} rounded-full ${
-          step === 2 ? 'bg-black' : 'bg-[#999999]'
-        }`}
+        className={`h-2 mr-2 ${step !== 2 ? 'w-2' : 'w-10'} rounded-full ${step === 2 ? 'bg-black' : 'bg-[#999999]'
+          }`}
       />
       <View
-        className={`h-2 ${step !== 3 ? 'w-2' : 'w-10'} rounded-full ${
-          step === 3 ? 'bg-black' : 'bg-[#999999]'
-        }`}
+        className={`h-2 ${step !== 3 ? 'w-2' : 'w-10'} rounded-full ${step === 3 ? 'bg-black' : 'bg-[#999999]'
+          }`}
       />
     </View>
   );
@@ -57,11 +50,11 @@ const ProgressBar = ({step}: {step: number}) => {
 
 interface ISingleScreen {
   step: number;
-  menu: {text: string; subText?: string; image: any};
+  menu: { text: string; subText?: string; image: any };
   setStep: React.Dispatch<React.SetStateAction<number>>;
 }
 
-const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
+const SingleScreen = ({ step, menu, setStep }: ISingleScreen) => {
   const navigation = useNavigation();
   const handlePress = () => {
     if (step === 3) {
@@ -73,23 +66,34 @@ const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
   return (
     <>
       <View className="-z-10 absolute bg w-full h-4/5 top-0">
-        <Text className="z-30 absolute text-base text-black font-bold underline top-8 right-9">
-          Skip
-        </Text>
+        <Pressable onPress={() => { navigation.navigate('SignupScreen'); }}>
+          <Text className="z-30 absolute text-base text-black font-bold underline top-8 right-9">
+            Skip
+          </Text>
+        </Pressable>
+
         <View className="mb-5" />
 
-        <Image source={menu.image} className="w-full h-4/5 top-12 " />
-        {/* <View style={styles.overlay} /> */}
+        {/* <View className='relative w-full h-full bg-[#FF0000]'> */}
+          <Image source={menu.image} className={`${step == 3 ? 'w-11/12 h-4/5 mx-auto' : 'w-full h-4/5'}  top-12 `} />
+
+          {/* Gradient overlay for smooth transition */}
+          <LinearGradient
+          colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 1)', 'rgba(255, 255, 255, 1)', '#FFffff']}
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 200,
+            }}
+          />
+        {/* </View> */}
+
+
       </View>
       <View
-        // colors={['#0099ff00', '#FFFFFF']}
         className="flex-1 justify-center">
-        <Pressable
-          className="cursor-pointer"
-          onPress={() => {
-            navigation.navigate('Test');
-          }}></Pressable>
-        {/* <Image source={LineWaves} className="w-full h-1/4 mt-auto" /> */}
         <View className="z-20 absolute w-full px-5 pt-5 bottom-20 bg-[#FFFFFF]">
           <Text className="font-[Lato-700]  w-5/6 mx-auto text-xl font-bold text-center text-black">
             {menu.text}
@@ -113,7 +117,7 @@ const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
                   />
                 </View>
                 <View className="flex-1">
-                  <SecondaryButton handlePress={handlePress} text="Sign In" />
+                  <SecondaryButton handlePress={() => navigation.navigate('SignInOptions')} text="Sign In" />
                 </View>
               </View>
             ) : (
@@ -124,14 +128,6 @@ const SingleScreen = ({step, menu, setStep}: ISingleScreen) => {
               />
             )}
           </View>
-
-          {/* <View className="w-full">
-            <PrimaryButton
-              handlePress={handlePress}
-              text={step === 3 ? 'Sign Up' : 'Next'}
-              gradient={true}
-            />
-          </View> */}
         </View>
       </View>
     </>

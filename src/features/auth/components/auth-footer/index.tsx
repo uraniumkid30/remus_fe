@@ -60,7 +60,7 @@ const AuthFooter = ({type}: IAuthType) => {
   return (
     <View
       className={
-        'h-14 mt-auto flex-row justify-center items-center bg-[#A1E2F7] '
+        'h-14 mt-auto flex-row justify-center items-center bg-[#A1E2F71A] '
       }>
       <Text className="text-[#000915] mr-2 font-[Lato]">{value.text} </Text>
       <Pressable onPress={value.cta}>
