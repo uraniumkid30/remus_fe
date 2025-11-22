@@ -30,8 +30,7 @@ const SingleNotificationComponent = ({item}: {item: ITransactionDetails}) => {
   return (
     <Pressable
       onPress={handlePress}
-      style={styles.shadowStyle}
-      className="bg-white mb-2 w-full rounded-full flex-row justify-between items-center py-3 px-4">
+      className="bg-white mb-2 w-full flex-row justify-between items-center py-3 px-4">
       <View className="flex-row items-center">
         {item?.type === 'Debit' ? (
           <View className="w-11 h-11 p-2.5 mr-2 rounded-2xl justify-center bg-[#ff7ccb33] items-center ">
