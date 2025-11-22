@@ -46,6 +46,7 @@ const SignInOptionsScreen = () => {
           {selectedOption !== 'fingerprint' && Platform.OS === 'android' && (
             <View className="mb-5">
               <SecondaryButton
+              shouldHaveFlex={false}
                 text="Sign In with fingerprint"
                 handlePress={() => setSelectedOption('fingerprint')}
               />
@@ -54,6 +55,7 @@ const SignInOptionsScreen = () => {
           {selectedOption !== 'passkey' && (
             <View className="mb-5">
               <SecondaryButton
+                shouldHaveFlex={false}
                 text="Sign In with Pass Key"
                 handlePress={() => setSelectedOption('passkey')}
               />
