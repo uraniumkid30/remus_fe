@@ -114,12 +114,12 @@ const styles = StyleSheet.create({
   backArrow: {
     fontSize: 24, // was 34 (too large)
     marginRight: 8,
-    fontWeight: '700',
+    fontWeight: '400',
     color: palette.text,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '400',
   },
   todayContainer: {
     alignSelf: 'center',
