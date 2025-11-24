@@ -1,6 +1,18 @@
-import React, {useEffect, useState} from 'react';
-import styles from './styles';
+import {
+  attachmentIcon,
+  blackBackArrow,
+  call,
+  chatWithUs,
+  deleteRecord,
+  emojiIcon,
+  pauseRecord,
+  record,
+  sendIcon,
+  sendRecordIcon
+} from '@assets/svgs/SvgConstants';
 import ChatBox from '@shared/components/chat-box';
+import SecondaryButton from '@shared/components/secondary-button';
+import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   Keyboard,
@@ -10,37 +22,28 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {SvgXml} from 'react-native-svg';
-import SecondaryButton from '@shared/components/secondary-button';
-import {
-  attachmentIcon,
-  call,
-  deleteRecord,
-  emojiIcon,
-  mail,
-  pauseRecord,
-  record,
-  sendIcon,
-  sendRecordIcon,
-} from '@assets/svgs/SvgConstants';
+import { SvgXml } from 'react-native-svg';
+import styles from './styles';
 // import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import { Picker } from 'emoji-mart-native';
+import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
-import {Platform} from 'react-native';
-import {Picker} from 'emoji-mart-native';
 
-const ChatHeader = ({navigation, screenType}) => (
+const ChatHeader = ({ navigation, screenType }) => (
   <View style={styles.headerContainer}>
     <TouchableOpacity onPress={() => navigation.goBack()}>
-      <Text style={styles.backArrow}>←</Text>
+      <SvgXml xml={blackBackArrow} />
     </TouchableOpacity>
     <Text style={styles.headerTitle}>
       {screenType === 'support' ? 'Agent Chuks' : 'Chat with Us'}
     </Text>
-    <SvgXml xml={screenType === 'support' ? call : null} />
+    <View>
+      <SvgXml xml={screenType === 'support' ? call : null} />
+    </View>
   </View>
 );
 
-const ChatScreen = ({navigation}) => {
+const ChatScreen = ({ navigation }) => {
   const [message, setMessage] = useState('');
   const [screenType, setScreenType] = useState('');
   const [chatMessages, setChatMessages] = useState([]);
@@ -347,7 +350,7 @@ const ChatScreen = ({navigation}) => {
     return grouped;
   };
 
-  const renderItem = ({item}) => {
+  const renderItem = ({ item }) => {
     if (item?.type === 'header') {
       return (
         <View style={styles.todayContainer}>
@@ -390,7 +393,7 @@ const ChatScreen = ({navigation}) => {
     if (isSameDate(messageDate, today)) return 'Today';
     if (isSameDate(messageDate, yesterday)) return 'Yesterday';
 
-    return messageDate?.toLocaleDateString('en-US', {weekday: 'long'}); // e.g., 'Wednesday'
+    return messageDate?.toLocaleDateString('en-US', { weekday: 'long' }); // e.g., 'Wednesday'
   };
 
   const groupedMessages = groupMessagesByDate(sortedChatMessages);
@@ -404,7 +407,7 @@ const ChatScreen = ({navigation}) => {
         </View> */}
       </View>
 
-      <View style={{flex: 1}}>
+      <View style={{ flex: 1 }}>
         <FlatList
           data={groupedMessages}
           renderItem={renderItem}
@@ -413,11 +416,10 @@ const ChatScreen = ({navigation}) => {
           ListFooterComponent={
             screenType === 'support' ? null : (
               <SecondaryButton
-                text="Chat with Us"
-                shouldHaveFlex={false}
-                hasIcon={true}
-                // className="w-48 mt-6"
-                icon={mail}
+                text="Start Chat"
+                width='fit'
+                textStyles={{ fontWeight: '400' }}
+                icon={chatWithUs}
                 handlePress={handleChatWithUs}
               />
             )
@@ -429,7 +431,7 @@ const ChatScreen = ({navigation}) => {
       <View
         style={isRecording ? styles.recordContainer : styles.inputContainer}>
         {isRecording ? (
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={styles.deleteIconWrapper}>
               <SvgXml xml={deleteRecord} />
             </View>
@@ -463,8 +465,8 @@ const ChatScreen = ({navigation}) => {
                 hasRecordedAudio
                   ? sendIcon
                   : isRecording
-                  ? sendRecordIcon
-                  : record
+                    ? sendRecordIcon
+                    : record
               }
               color="black"
             />
@@ -496,9 +498,9 @@ const ChatScreen = ({navigation}) => {
             justifyContent: 'flex-end',
             backgroundColor: 'rgba(0,0,0,0.3)',
           }}>
-          <View style={{backgroundColor: 'white', height: 'auto', width: 'auto'}}>
+          <View style={{ backgroundColor: 'white', height: 'auto', width: 'auto' }}>
             <Picker
-              style={{backgroundColor: 'green', height: 'auto', width: '100%',}}
+              style={{ backgroundColor: 'green', height: 'auto', width: '100%', }}
               onSelect={addEmoji}
             />
           </View>

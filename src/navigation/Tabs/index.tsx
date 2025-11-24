@@ -1,10 +1,10 @@
 import React from 'react';
 import styles from './styles';
 
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '@features/home/home-screen';
-import {View, Text, Image, Platform} from 'react-native';
-import {HelpIconSvg, HomeIconSvg} from '@features/home/HomeSvgs.tsx';
+import { View, Text, Image, Platform } from 'react-native';
+import { HelpIconSvg, HomeIconSvg } from '@features/home/HomeSvgs.tsx';
 import {
   ActiveBackgroundImage,
   ContactUsImage1,
@@ -12,14 +12,14 @@ import {
 } from '@assets/images';
 import PaymentMethods from '@features/payment/payment-methods';
 import PageWrapper from '@shared/components/page-wrapper';
-import {globalRemus, mail, remusAgent} from '@assets/svgs/SvgConstants';
+import { chatWithUs, globalRemus, mail, remusAgent } from '@assets/svgs/SvgConstants';
 import { SvgXml } from 'react-native-svg';
 import SecondaryButton from '@shared/components/secondary-button';
 
 const Tabs = createBottomTabNavigator();
 
 export const TabsStackScreens = () => {
-  const HomeTabBar = ({color, size}: {color: string; size: number}) => {
+  const HomeTabBar = ({ color, size }: { color: string; size: number }) => {
     return (
       <>
         <HomeIconSvg color={color} />
@@ -30,7 +30,7 @@ export const TabsStackScreens = () => {
     );
   };
 
-  const ProfileTabBar = ({color, size}: {color: string; size: number}) => {
+  const ProfileTabBar = ({ color, size }: { color: string; size: number }) => {
     return (
       <View className={'mt'}>
         <HelpIconSvg color={color} />
@@ -40,9 +40,9 @@ export const TabsStackScreens = () => {
       </View>
     );
   };
-  const SettingsTabBar = ({color, size}: {color: string; size: number}) => {
+  const SettingsTabBar = ({ color, size }: { color: string; size: number }) => {
     return (
-      <View style={{position: 'relative'}}>
+      <View style={{ position: 'relative' }}>
         <View
           style={{
             position: 'absolute',
@@ -54,11 +54,11 @@ export const TabsStackScreens = () => {
             right: 0,
             top: -30,
           }}>
-          <Image source={TranssactionImage2} style={{width: 56, height: 56}} />
+          <Image source={TranssactionImage2} style={{ width: 56, height: 56 }} />
         </View>
         <Image
           source={ActiveBackgroundImage}
-          style={{width: 78, height: 50, top: -21}}
+          style={{ width: 78, height: 50, top: -21 }}
         />
 
         {/* <Svg style={{ top: -17, left: 44 }} width={220} height={74} viewBox="0 0 220 84">
@@ -98,18 +98,18 @@ export const TabsStackScreens = () => {
       initialRouteName="Home">
       <Tabs.Screen
         name="Home"
-        options={{tabBarIcon: HomeTabBar, headerShown: false}}
+        options={{ tabBarIcon: HomeTabBar, headerShown: false }}
         component={HomeScreen}
       />
       <Tabs.Screen
         name="Settings"
         component={PaymentMethods}
-        options={{tabBarIcon: SettingsTabBar, headerShown: false}}
+        options={{ tabBarIcon: SettingsTabBar, headerShown: false }}
       />
       <Tabs.Screen
         name="More"
         component={More}
-        options={{tabBarIcon: ProfileTabBar, headerShown: false}}
+        options={{ tabBarIcon: ProfileTabBar, headerShown: false }}
       />
     </Tabs.Navigator>
   );
@@ -123,12 +123,12 @@ const Collections = () => {
   );
 };
 const contactUsDetails = [
-  {id: '1', icon: globalRemus, label: 'remus.ng'},
-  {id: '2', icon: mail, label: 'customerservice@remus.ng'},
-  {id: '3', icon: remusAgent, label: 'Remus agents near you'},
+  { id: '1', icon: globalRemus, label: 'remus.ng' },
+  { id: '2', icon: mail, label: 'customerservice@remus.ng' },
+  { id: '3', icon: remusAgent, label: 'Remus agents near you' },
 ];
 
-export const More = ({navigation}) => {
+export const More = ({ navigation }) => {
   return (
     <PageWrapper
       title={'Contact Us'}
@@ -139,6 +139,7 @@ export const More = ({navigation}) => {
         <View style={styles.imageContainer}>
           <Image source={ContactUsImage1} style={styles.imageSize} />
         </View>
+        <View className='h-8'></View>
         <View style={styles.secondSection}>
           <Text style={styles.label}>Reach Us on by the following means:</Text>
           <View style={styles.container}>
@@ -152,11 +153,12 @@ export const More = ({navigation}) => {
             ))}
           </View>
           <SecondaryButton
-              text="Chat with Us"
-              shouldHaveFlex= {false}
-              icon={mail}
-              handlePress={() => navigation.navigate('ChatScreen')}
-            />
+            text="Chat with Us"
+            width='fit'
+            textStyles={{ fontWeight: '400' }}
+            icon={chatWithUs}
+            handlePress={() => navigation.navigate('ChatScreen')}
+          />
         </View>
       </View>
     </PageWrapper>
