@@ -14,6 +14,7 @@ export interface IAuthPages {
     | 'verifyOtp'
     | 'verifyBVN'
     | 'kyc'
+    | 'linkNin'
     | 'verifyPhoneNumber'
     | 'verifyFace'
     | 'createPasskey';
@@ -28,6 +29,7 @@ const AuthPages = ({children, type}: IAuthPages) => {
       {type !== 'forgotPasskey' &&
         type !== 'resetPasskey' &&
         type !== 'kyc' &&
+        type !== 'linkNin' &&
         type !== 'verifyFace' && <AuthFooter type={type} />}
     </View>
   );

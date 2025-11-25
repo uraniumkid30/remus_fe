@@ -23,6 +23,9 @@ import ChatScreen from '@features/home/chat-with-us';
 import AllTiersScreen from '@features/profile/all-tiers-screen';
 import RequestPaymentScreen from '@features/home/request-payment-screen';
 import QRCodeGenerated from '@features/home/qr-code-generated';
+import UpgradeTierScreen from '@features/profile/upgrade-tier';
+import EditProileScreen from '@features/profile/edit-profile';
+import LinkNin from '@features/profile/link-nin';
 
 export type AppStackParamList = {
   Tabs: undefined;
@@ -55,6 +58,9 @@ export const AppScreens = [
   { name: 'ChatScreen', component: ChatScreen, options: {headerShown:false} },
   { name: 'RequestPaymentScreen', component: RequestPaymentScreen, options: {headerShown:false} },
   { name: 'QRCodeGenerated', component: QRCodeGenerated, options: {headerShown:false} },
+  { name: 'UpgradeTierScreen', component: UpgradeTierScreen, options: {headerShown:false} },
+  { name: 'EditProileScreen', component: EditProileScreen, options: {headerShown:false} },
+  { name: 'LinkNin', component: LinkNin, options: {headerShown:false} },
 ];
 
 export default AppScreens;

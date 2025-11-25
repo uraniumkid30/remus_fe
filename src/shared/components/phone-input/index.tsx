@@ -10,7 +10,7 @@ interface IPhoneField extends IInputField {
   isBVN?: boolean;
 }
 
-const PhoneInput = ({value, placeholder, onChangeText, isBVN = false, type}: IPhoneField) => {
+const PhoneInput = ({value, placeholder, onChangeText, isBVN = false, isEditable, type}: IPhoneField) => {
   const PhoneNumberIcon = isBVN ? <Image source={ BVNIcon} height={24} width={24} /> : <SvgXml xml={phoneNumberIcon} />;
   const AccountNumberIcon = <SvgXml xml={accountNumber}/>
   return (
@@ -21,6 +21,7 @@ const PhoneInput = ({value, placeholder, onChangeText, isBVN = false, type}: IPh
       value={value}
       onChangeText={onChangeText}
       isPassword={false}
+      isEditable={isEditable}
     />
   );
 };

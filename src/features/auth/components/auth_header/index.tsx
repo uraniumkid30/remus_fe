@@ -1,12 +1,12 @@
 import React from 'react';
-import {Pressable, SafeAreaView, StatusBar, Text} from 'react-native';
+import {Pressable, StatusBar, Text} from 'react-native';
 import {IAuthType} from '@features/auth/components/auth-footer';
 import {RootState, useAppSelector} from '@shared/state/store.ts';
 import {useNavigation} from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {SvgXml} from 'react-native-svg';
 import {whiteBackArrow} from '@assets/svgs/SvgConstants.ts';
-import {palette} from '@styles/palette.ts';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AuthHeader = ({type}: IAuthType) => {
   const navigation = useNavigation();
@@ -69,6 +69,11 @@ const AuthHeader = ({type}: IAuthType) => {
     kyc: {
       cta: 'Tell Us About Yourself',
       text: 'Provide the following information to help us understand you better',
+      hasArrow: true,
+    },
+    linkNin: {
+      cta: 'Link NIN',
+      text: 'Submit Your NIN',
       hasArrow: true,
     },
     createPasskey: {

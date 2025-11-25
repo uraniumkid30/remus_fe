@@ -12,6 +12,7 @@ export interface IAuthType {
     | 'verifyOtp'
     | 'verifyBVN'
     | 'kyc'
+    | 'linkNin'
     | 'verifyPhoneNumber';
 }
 

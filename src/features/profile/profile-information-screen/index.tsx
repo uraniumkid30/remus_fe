@@ -22,7 +22,7 @@ import SecondaryButton from '@shared/components/secondary-button';
 import PrimaryButton from '@shared/components/primary-button';
 import AccountLimitCarousel from '@features/auth/components/account-limit-tier-card';
 
-const ProfileInformationScreen = () => {
+const ProfileInformationScreen = ({navigation}) => {
   const profileInfo = {
     firstName: 'Tobi',
     lastName: 'Chinedu',
@@ -45,10 +45,10 @@ const ProfileInformationScreen = () => {
         <ProfileImage showCamera={false} />
         <View className={'flex flex-row items-center justify-between'}>
           <Text>Profile Information</Text>
-          <View className={'flex-row items-center '}>
+          <Pressable className={'flex-row items-center '} onPress={()=>{navigation.navigate('EditProileScreen')}}>
             <SvgXml xml={profileEditIcon} />
             <Text className={'text-accent ml-2'}>Edit</Text>
-          </View>
+          </Pressable>
         </View>
         <ScrollView className={'p-1'} showsVerticalScrollIndicator={false}>
           <View style={styles.shadowStyle} className={'mt-1 p-4 rounded-xl'}>
@@ -113,7 +113,7 @@ const ProfileInformationScreen = () => {
           <PrimaryButton
             gradient={true}
             text={`Upgrade to Tier ${profileInfo.tier + 1}`}
-            handlePress={() => {}}
+            handlePress={() => {navigation.navigate('UpgradeTierScreen')}}
           />
         )}
         <View className={'h-8'} />

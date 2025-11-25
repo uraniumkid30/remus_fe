@@ -17,10 +17,11 @@ interface IInput {
   Icon?: ReactElement;
   keyboardType: KeyboardTypeOptions;
   value: string;
-  placeholder: string;
-  onChangeText: React.Dispatch<React.SetStateAction<string>>;
+  placeholder?: string;
+  onChangeText?: React.Dispatch<React.SetStateAction<string>>;
   isPassword?: boolean;
   isSearch?: boolean;
+  isEditable?: boolean;
   maxLength?: number;
   containerStyle?: StyleProp<ViewStyle>
 }
@@ -34,7 +35,8 @@ const InputField = ({
   value,
   Icon,
   maxLength,
-  containerStyle
+  containerStyle,
+  isEditable
 }: IInput) => {
   const [showPassword, setShowPassword] = useState(false);
   return (
@@ -49,6 +51,7 @@ const InputField = ({
         onChangeText={onChangeText}
         keyboardType={keyboardType} 
         maxLength={maxLength}
+        editable={isEditable}
       />
       {isPassword && (
         <Pressable
