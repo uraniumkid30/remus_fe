@@ -23,6 +23,9 @@ import ChatScreen from '@features/home/chat-with-us';
 import AllTiersScreen from '@features/profile/all-tiers-screen';
 import RequestPaymentScreen from '@features/home/request-payment-screen';
 import QRCodeGenerated from '@features/home/qr-code-generated';
+import UpgradeTierScreen from '@features/profile/upgrade-tier';
+import EditProileScreen from '@features/profile/edit-profile';
+import LinkNin from '@features/profile/link-nin';
 import SettingsScreen from '@features/settings/settings-screen';
 import EditLanguageScreen from '@features/settings/edit-language-screen';
 import SigninSettingsScreen from '@features/settings/signin-settings-screen';
@@ -60,6 +63,9 @@ export const AppScreens = [
   { name: 'ChatScreen', component: ChatScreen, options: {headerShown:false} },
   { name: 'RequestPaymentScreen', component: RequestPaymentScreen, options: {headerShown:false} },
   { name: 'QRCodeGenerated', component: QRCodeGenerated, options: {headerShown:false} },
+  { name: 'UpgradeTierScreen', component: UpgradeTierScreen, options: {headerShown:false} },
+  { name: 'EditProileScreen', component: EditProileScreen, options: {headerShown:false} },
+  { name: 'LinkNin', component: LinkNin, options: {headerShown:false} },
   { name: 'SettingsScreen', component: SettingsScreen, options: {headerShown:false} },
   { name: 'EditLanguageScreen', component: EditLanguageScreen, options: {headerShown:false} },
   { name: 'PaymentPinSettingsScreen', component: PaymentPinSettingsScreen, options: {headerShown:false} },

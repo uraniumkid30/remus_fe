@@ -11,9 +11,10 @@ export interface IInputField {
   type?: string;
   maxLength?: number;
   onChangeText: React.Dispatch<React.SetStateAction<string>>;
+  isEditable?: boolean;
 }
 
-const NameInput = ({ value, placeholder, onChangeText, type }: IInputField) => {
+const NameInput = ({ value, placeholder, onChangeText, type, isEditable }: IInputField) => {
   const NameIcon = <SvgXml xml={nameIcon}/>;
   const BankIcon = <SvgXml xml={bank}/>
 
@@ -25,6 +26,7 @@ const NameInput = ({ value, placeholder, onChangeText, type }: IInputField) => {
       value={value}
       onChangeText={onChangeText}
       isPassword={false}
+      isEditable={isEditable}
     />
   );
 };

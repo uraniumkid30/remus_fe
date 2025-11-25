@@ -86,6 +86,7 @@ const ProfileScreen = ({ navigation }) => {
               leftIcon={<SvgXml xml={linkNinIcon} />}
               label={'Link NIN'}
               rightIcon={<SvgXml xml={chevronArrowRight} />}
+              onPress={() => {navigation.navigate('LinkNin')}}
             />
           </View>
           <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
