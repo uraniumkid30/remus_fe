@@ -1,15 +1,8 @@
-import React from 'react';
-import {Image, Pressable, ScrollView, View} from 'react-native';
-import PageWrapper from '@shared/components/page-wrapper';
-import ProfileImage from '@shared/components/profile-image';
-import Text from '@shared/components/text-component';
-import ProfileOption from '@shared/components/profile-option';
-import {SvgXml} from 'react-native-svg';
+import { QRCodeImage } from '@assets/images';
 import {
   accountLimitsIcon,
   accountProfile,
   blueArrowRight,
-  cardNumberIcon,
   chevronArrowRight,
   linkNinIcon,
   logoutIcon,
@@ -18,14 +11,27 @@ import {
   profileTransactionHistoryIcon,
   rateUsIcon,
   settingsIcon,
-  statementIcon,
+  statementIcon
 } from '@assets/svgs/SvgConstants.ts';
-import {QRCodeImage} from '@assets/images';
+import { setLogout } from '@features/auth/slices/authSlice';
+import { HelpIconSvg } from '@features/home/HomeSvgs.tsx';
 import styles from '@features/profile/profile-screen/styles.ts';
-import {HelpIconSvg} from '@features/home/HomeSvgs.tsx';
-import {palette} from '@styles/palette.ts';
+import PageWrapper from '@shared/components/page-wrapper';
+import ProfileImage from '@shared/components/profile-image';
+import ProfileOption from '@shared/components/profile-option';
+import Text from '@shared/components/text-component';
+import { useAppDispatch } from '@shared/state/store';
+import { palette } from '@styles/palette.ts';
+import React from 'react';
+import { Image, Pressable, ScrollView, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
-const ProfileScreen = ({navigation}) => {
+const ProfileScreen = ({ navigation }) => {
+  const dispatch = useAppDispatch();
+    const logout = () => {
+      dispatch(setLogout());
+    };
+    
   return (
     <PageWrapper title={'Profile'}>
       <View className={'flex-1 -mt-10'}>
@@ -35,8 +41,8 @@ const ProfileScreen = ({navigation}) => {
           <Pressable
             style={styles.shadowStyle}
             className={'flex flex-row mt-4 items-center  p-4 rounded-xl'}
-            onPress ={()=>{navigation.navigate('QRCodeGenerated', {screenType: 'profile'})}}
-            >
+            onPress={() => { navigation.navigate('QRCodeGenerated', { screenType: 'profile' }) }}
+          >
             <Image source={QRCodeImage} className={'h-14 w-14 mr-5'} />
             <View>
               <Text className={'mb-2 text-base font-bold text-icon'}>
@@ -99,6 +105,7 @@ const ProfileScreen = ({navigation}) => {
             <ProfileOption
               leftIcon={<SvgXml xml={privacyPolicyIcon} />}
               label={'Privacy Policy'}
+              onPress={() => navigation.navigate('PrivacyPolicy')}
             />
           </View>
           <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
@@ -106,11 +113,13 @@ const ProfileScreen = ({navigation}) => {
               leftIcon={<SvgXml xml={settingsIcon} />}
               label={'Settings'}
               rightIcon={<SvgXml xml={chevronArrowRight} />}
+              onPress={() => navigation.navigate('SettingsScreen')}
             />
             <ProfileOption
               leftIcon={<SvgXml xml={logoutIcon} />}
               label={'Logout'}
               labelStyes={'text-notification'}
+              onPress={logout}
             />
           </View>
 

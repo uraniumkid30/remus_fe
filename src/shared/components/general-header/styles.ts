@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
         fontSize: 32,
         fontFamily: 'Lato-Bold',
         color: palette.text,
-        marginBottom: 5,
+        marginBottom: 12,
         lineHeight: 30,
     },
     subtitle: {

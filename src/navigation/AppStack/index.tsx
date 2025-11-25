@@ -26,6 +26,11 @@ import QRCodeGenerated from '@features/home/qr-code-generated';
 import UpgradeTierScreen from '@features/profile/upgrade-tier';
 import EditProileScreen from '@features/profile/edit-profile';
 import LinkNin from '@features/profile/link-nin';
+import SettingsScreen from '@features/settings/settings-screen';
+import EditLanguageScreen from '@features/settings/edit-language-screen';
+import SigninSettingsScreen from '@features/settings/signin-settings-screen';
+import PaymentPinSettingsScreen from '@features/settings/payment-pin-settings-screen';
+import PrivacyPolicy from '@features/profile/privacy-policy';
 
 export type AppStackParamList = {
   Tabs: undefined;
@@ -61,6 +66,11 @@ export const AppScreens = [
   { name: 'UpgradeTierScreen', component: UpgradeTierScreen, options: {headerShown:false} },
   { name: 'EditProileScreen', component: EditProileScreen, options: {headerShown:false} },
   { name: 'LinkNin', component: LinkNin, options: {headerShown:false} },
+  { name: 'SettingsScreen', component: SettingsScreen, options: {headerShown:false} },
+  { name: 'EditLanguageScreen', component: EditLanguageScreen, options: {headerShown:false} },
+  { name: 'PaymentPinSettingsScreen', component: PaymentPinSettingsScreen, options: {headerShown:false} },
+  { name: 'SignInSettingsScreen', component: SigninSettingsScreen, options: {headerShown:false} },
+  { name: 'PrivacyPolicy', component: PrivacyPolicy, options: {headerShown:false} },
 ];
 
 export default AppScreens;
