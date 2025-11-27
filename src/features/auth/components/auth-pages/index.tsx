@@ -15,13 +15,15 @@ export interface IAuthPages {
     | 'verifyBVN'
     | 'kyc'
     | 'linkNin'
+    | 'pinSet'
+    | 'pinChange'
     | 'verifyPhoneNumber'
     | 'verifyFace'
     | 'createPasskey';
   children: ReactElement;
 }
 
-const AuthPages = ({children, type}: IAuthPages) => {
+const AuthPages = ({children, type,}: IAuthPages) => {
   return (
     <View style={styles.container}>
       <AuthHeader type={type} />
@@ -30,6 +32,8 @@ const AuthPages = ({children, type}: IAuthPages) => {
         type !== 'resetPasskey' &&
         type !== 'kyc' &&
         type !== 'linkNin' &&
+        type !== 'pinSet' &&
+        type !== 'pinChange' &&
         type !== 'verifyFace' && <AuthFooter type={type} />}
     </View>
   );

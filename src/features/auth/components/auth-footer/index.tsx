@@ -13,6 +13,8 @@ export interface IAuthType {
     | 'verifyBVN'
     | 'kyc'
     | 'linkNin'
+    |'pinSet'
+    |'pinChange'
     | 'verifyPhoneNumber';
 }
 
@@ -50,6 +52,16 @@ const AuthFooter = ({type}: IAuthType) => {
       text: 'Need help?',
     },
     verifyPhoneNumber: {
+      ctaText: 'Contact Us',
+      cta: () => navigation.navigate('SignInOptions'),
+      text: 'Need help?',
+    },
+    pinSet: {
+      ctaText: 'Contact Us',
+      cta: () => navigation.navigate('SignInOptions'),
+      text: 'Need help?',
+    },
+    pinChange: {
       ctaText: 'Contact Us',
       cta: () => navigation.navigate('SignInOptions'),
       text: 'Need help?',

@@ -76,6 +76,16 @@ const AuthHeader = ({type}: IAuthType) => {
       text: 'Submit Your NIN',
       hasArrow: true,
     },
+    pinSet: {
+      cta: 'Reset PIN',
+      text: 'Reset your payment PIN',
+      hasArrow: true,
+    },
+    pinChange: {
+      cta: 'Confirm PIN',
+      text: 'Enter Current PIN to continue',
+      hasArrow: true,
+    },
     createPasskey: {
       cta: 'Create Passkey',
       text: 'Create a secret 4-digit passkey for your acount',
