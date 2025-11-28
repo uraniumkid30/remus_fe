@@ -15,6 +15,8 @@ export interface IAuthType {
     | 'linkNin'
     |'pinSet'
     |'pinChange'
+    |'passKeySet'
+    |'passKeyChange'
     | 'verifyPhoneNumber';
 }
 
@@ -62,6 +64,16 @@ const AuthFooter = ({type}: IAuthType) => {
       text: 'Need help?',
     },
     pinChange: {
+      ctaText: 'Contact Us',
+      cta: () => navigation.navigate('SignInOptions'),
+      text: 'Need help?',
+    },
+    passKeySet: {
+      ctaText: 'Contact Us',
+      cta: () => navigation.navigate('SignInOptions'),
+      text: 'Need help?',
+    },
+    passKeyChange: {
       ctaText: 'Contact Us',
       cta: () => navigation.navigate('SignInOptions'),
       text: 'Need help?',

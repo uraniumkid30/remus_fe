@@ -86,6 +86,16 @@ const AuthHeader = ({type}: IAuthType) => {
       text: 'Enter Current PIN to continue',
       hasArrow: true,
     },
+    passKeySet: {
+      cta: 'Reset PIN',
+      text: 'Reset your payment PIN',
+      hasArrow: true,
+    },
+    passKeyChange: {
+      cta: 'Confirm Passkey',
+      text: 'Enter Current Passkey to continue',
+      hasArrow: true,
+    },
     createPasskey: {
       cta: 'Create Passkey',
       text: 'Create a secret 4-digit passkey for your acount',

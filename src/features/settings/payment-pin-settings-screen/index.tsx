@@ -14,7 +14,7 @@ const PaymentPinSettingsScreen = ({ navigation }) => {
   };
 
   const handleForgotPin = () => {
-    navigation.navigate('VerifyOtpApp', { type: 'forgot' });
+    navigation.navigate('VerifyOtpApp', { type: 'pin' });
   };
 
   const handleFingerprintToggle = (value: boolean) => {
