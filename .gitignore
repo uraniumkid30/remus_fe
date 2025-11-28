@@ -82,3 +82,5 @@ yarn.lock
 
 # npm
 package-lock.json
+CLAUDE.md
+test.json

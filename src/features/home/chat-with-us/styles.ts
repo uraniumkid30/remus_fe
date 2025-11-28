@@ -161,7 +161,139 @@ const styles = StyleSheet.create({
   },
   emojiIcon:{
     marginTop: 15
-  }
+  },
+  // Recording Controls Styles
+  recordingControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  recordingTimer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: palette.white,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    flex: 1,
+  },
+  recordingDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: palette.red || '#FF0000',
+    marginRight: 8,
+  },
+  recordingText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: palette.text,
+  },
+  // Audio Preview Styles
+  audioPreview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: palette.veryLightBlueBg,
+    borderTopWidth: 1,
+    borderTopColor: palette.buttonBorderColor,
+  },
+  audioInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginHorizontal: 12,
+  },
+  playButton: {
+    marginRight: 8,
+  },
+  audioIcon: {
+    fontSize: 24,
+    marginRight: 8,
+  },
+  audioDuration: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: palette.text,
+  },
+  // Attachment Preview Styles
+  attachmentPreview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: palette.veryLightBlueBg,
+    borderTopWidth: 1,
+    borderTopColor: palette.buttonBorderColor,
+  },
+  attachmentInfo: {
+    flex: 1,
+    marginRight: 10,
+  },
+  attachmentName: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: palette.text,
+    marginBottom: 4,
+  },
+  attachmentSize: {
+    fontSize: 12,
+    color: palette.icon,
+  },
+  removeAttachment: {
+    fontSize: 28,
+    color: palette.icon,
+    fontWeight: '300',
+  },
+  // Attachment Options Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  attachmentOptionsContainer: {
+    backgroundColor: palette.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
+    paddingBottom: 40,
+  },
+  attachmentOptionsTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: palette.text,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  attachmentOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.veryLightBlueBg,
+  },
+  optionIconContainer: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: palette.veryLightBlueBg,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  optionIcon: {
+    fontSize: 24,
+  },
+  optionText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: palette.text,
+  },
 });
 
 export default styles;

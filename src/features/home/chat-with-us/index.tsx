@@ -16,58 +16,228 @@ import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   Keyboard,
+  Linking,
   Modal,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  Alert,
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import styles from './styles';
-// import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import { Picker } from 'emoji-mart-native';
-import { Platform } from 'react-native';
+import Sound from 'react-native-nitro-sound';
+import EmojiPicker from 'rn-emoji-keyboard';
+import { Platform, PermissionsAndroid } from 'react-native';
 import RNFS from 'react-native-fs';
+import { launchCamera, launchImageLibrary, types as ImagePickerTypes } from 'react-native-image-picker';
+import DocumentPicker, { isCancel, isInProgress } from '@react-native-documents/picker';
 
-const ChatHeader = ({ navigation, screenType }) => (
-  <View style={styles.headerContainer}>
-    <TouchableOpacity onPress={() => navigation.goBack()}>
-      <SvgXml xml={blackBackArrow} />
-    </TouchableOpacity>
-    <Text style={styles.headerTitle}>
-      {screenType === 'support' ? 'Agent Chuks' : 'Chat with Us'}
-    </Text>
-    <View>
-      <SvgXml xml={screenType === 'support' ? call : null} />
+const ChatHeader = ({ navigation, screenType }) => {
+  // Support phone number - update this with actual support number
+  const SUPPORT_PHONE_NUMBER = '+1234567890';
+
+  const handleCall = async () => {
+    try {
+      const phoneUrl = `tel:${SUPPORT_PHONE_NUMBER}`;
+
+      // Check if the device can make calls
+      const canOpen = await Linking.canOpenURL(phoneUrl);
+
+      if (canOpen) {
+        await Linking.openURL(phoneUrl);
+      } else {
+        Alert.alert(
+          'Unable to Make Call',
+          'Your device cannot make phone calls or the phone app is not available.',
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (error) {
+      console.error('Error opening phone dialer:', error);
+      Alert.alert(
+        'Error',
+        'Failed to open the phone dialer. Please try again.',
+        [{ text: 'OK' }]
+      );
+    }
+  };
+
+  return (
+    <View style={styles.headerContainer}>
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <SvgXml xml={blackBackArrow} />
+      </TouchableOpacity>
+      <Text style={styles.headerTitle}>
+        {screenType === 'support' ? 'Agent Chuks' : 'Chat with Us'}
+      </Text>
+      {screenType === 'support' ? (
+        <TouchableOpacity onPress={handleCall}>
+          <SvgXml xml={call} />
+        </TouchableOpacity>
+      ) : (
+        <View />
+      )}
     </View>
-  </View>
-);
+  );
+};
+
+interface Attachment {
+  type: 'document' | 'image';
+  uri: string;
+  name: string;
+  size: number;
+}
 
 const ChatScreen = ({ navigation }) => {
   const [message, setMessage] = useState('');
   const [screenType, setScreenType] = useState('');
-  const [chatMessages, setChatMessages] = useState([]);
+  const [chatMessages, setChatMessages] = useState<any[]>([]);
   const [isRecording, setIsRecording] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [hasRecordedAudio, setHasRecordedAudio] = useState(false);
-
   const [audioFilePath, setAudioFilePath] = useState('');
+  const [recordTime, setRecordTime] = useState('00:00');
+  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
-  // const audioRecorderPlayer = new AudioRecorderPlayer();
+  // Track which message audio is currently playing
+  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
 
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [isEmojiOpen, setIsEmojiOpen] = useState(false);
+
+  // Attachment states
+  const [showAttachmentOptions, setShowAttachmentOptions] = useState(false);
+  const [selectedAttachment, setSelectedAttachment] = useState<Attachment | null>(null);
 
   // Toggle emoji picker visibility
   const toggleEmojiPicker = () => {
-    console.log('EMOJI CLICKED');
-
     Keyboard.dismiss(); // Dismiss keyboard before showing emoji picker
-    setShowEmojiPicker(prev => !prev);
+    setIsEmojiOpen(true);
   };
 
   // Add emoji to message input
-  const addEmoji = emoji => {
-    setMessage(prev => prev + emoji.native);
-    setShowEmojiPicker(false);
+  const handleEmojiSelect = (emoji) => {
+    setMessage(prev => prev + emoji.emoji);
+  };
+
+  // Attachment handlers
+  const handleAttachmentPress = () => {
+    Keyboard.dismiss();
+    setShowAttachmentOptions(true);
+  };
+
+  const formatFileSize = (bytes) => {
+    if (!bytes) return '0 B';
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
+  };
+
+  const handlePickDocument = async () => {
+    try {
+      const result = await DocumentPicker.pick({
+        allowMultiSelection: false,
+        type: [DocumentPicker.types.allFiles],
+        copyTo: 'cachesDirectory',
+      });
+
+      console.log('Document picker result:', result);
+
+      // In v11.x, result is always an array
+      const file = Array.isArray(result) ? result[0] : result;
+
+      if (file && file.uri) {
+        console.log('Setting attachment:', {
+          type: 'document',
+          uri: file.uri,
+          name: file.name || 'document',
+          size: file.size || 0,
+        });
+
+        setSelectedAttachment({
+          type: 'document',
+          uri: file.uri,
+          name: file.name || 'document',
+          size: file.size || 0,
+        });
+      } else {
+        console.warn('No valid file selected');
+      }
+    } catch (err: any) {
+      // Check if user cancelled
+      if (isCancel(err)) {
+        console.log('User cancelled document picker');
+      } else if (isInProgress(err)) {
+        console.log('Document picker already in progress');
+      } else {
+        console.error('Document picker error details:', {
+          message: err?.message,
+          code: err?.code,
+          error: err,
+        });
+        Alert.alert(
+          'Error Picking Document',
+          `Failed to pick document: ${err?.message || 'Unknown error'}. Please try again.`
+        );
+      }
+    } finally {
+      setShowAttachmentOptions(false);
+    }
+  };
+
+  const handlePickImage = async () => {
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        quality: 0.8,
+      });
+
+      if (result.didCancel) {
+        console.log('User cancelled image picker');
+      } else if (result.errorCode) {
+        console.error('Image picker error:', result.errorMessage);
+      } else if (result.assets && result.assets[0]) {
+        const asset = result.assets[0];
+        setSelectedAttachment({
+          type: 'image',
+          uri: asset.uri || '',
+          name: asset.fileName || 'image.jpg',
+          size: asset.fileSize || 0,
+        });
+      }
+    } catch (err) {
+      console.error('Image picker error:', err);
+    } finally {
+      setShowAttachmentOptions(false);
+    }
+  };
+
+  const handleTakePhoto = async () => {
+    try {
+      const result = await launchCamera({
+        mediaType: 'photo',
+        quality: 0.8,
+        saveToPhotos: true,
+      });
+
+      if (result.didCancel) {
+        console.log('User cancelled camera');
+      } else if (result.errorCode) {
+        console.error('Camera error:', result.errorMessage);
+      } else if (result.assets && result.assets[0]) {
+        const asset = result.assets[0];
+        setSelectedAttachment({
+          type: 'image',
+          uri: asset.uri || '',
+          name: asset.fileName || 'photo.jpg',
+          size: asset.fileSize || 0,
+        });
+      }
+    } catch (err) {
+      console.error('Camera error:', err);
+    } finally {
+      setShowAttachmentOptions(false);
+    }
   };
 
   const defaultMessages = [
@@ -265,55 +435,221 @@ const ChatScreen = ({ navigation }) => {
     return `${hours}:${paddedMinutes} ${ampm}`;
   };
   const handleSendMessage = () => {
-    if (message?.trim() === '') return;
+    if (message?.trim() === '' && !selectedAttachment) return;
 
     const newMessage = {
       id: (chatMessages?.length + 1)?.toString(),
-      message: message?.trim(),
       time: getCurrentTime(),
       date: getCurrentDate(),
       isSender: true,
+      // Add message text if present
+      ...(message?.trim() && { message: message.trim() }),
+      // Add attachment data if present - ChatBox only recognizes 'file' prop
+      ...(selectedAttachment && {
+        file: true, // Always use 'file: true' for both documents and images
+        name: selectedAttachment.name,
+        size: formatFileSize(selectedAttachment.size),
+        uri: selectedAttachment.uri,
+      }),
     };
 
     setChatMessages(prev => [...prev, newMessage]);
     setMessage(''); // clear input
+    setSelectedAttachment(null); // clear attachment
   };
-  const handleRecordMessage = async () => {
-    console.log('I AM RECORDING.....');
+  // Start recording
+  const handleStartRecording = async () => {
+    try {
+      // Request permissions first for Android
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+          {
+            title: 'Audio Recording Permission',
+            message: 'This app needs access to your microphone to record voice messages.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          console.log('Audio permission denied');
+          return;
+        }
+      }
 
-    if (!isRecording) {
-      console.log('I AM RECORDING NOW.....');
-
-      // Start recording
       const path = Platform.select({
-        ios: `${RNFS.DocumentDirectoryPath}/hello.m4a`, // for iOS
-        android: `${RNFS.ExternalDirectoryPath}/hello.m4a`, // for Android
+        ios: `audio_${Date.now()}.m4a`,
+        android: `${RNFS.CachesDirectoryPath}/audio_${Date.now()}.mp3`,
       });
-      // await audioRecorderPlayer.startRecorder(path);
+
+      const uri = await Sound.startRecorder(path);
+
+      Sound.addRecordBackListener((e) => {
+        setRecordTime(Sound.mmssss(Math.floor(e.currentPosition)));
+      });
+
+      setAudioFilePath(uri);
       setIsRecording(true);
+      setIsPaused(false);
       setHasRecordedAudio(false);
-    } else {
-      // Stop recording and save the file
-      // const result = await audioRecorderPlayer.stopRecorder();
-      // setAudioFilePath(result);
-      setIsRecording(false);
-      setHasRecordedAudio(true);
+    } catch (error) {
+      console.error('Failed to start recording:', error);
     }
   };
 
-  const handleSendAudio = () => {
+  // Stop recording
+  const handleStopRecording = async () => {
+    try {
+      const result = await Sound.stopRecorder();
+      Sound.removeRecordBackListener();
+
+      setAudioFilePath(result);
+      setIsRecording(false);
+      setIsPaused(false);
+      setHasRecordedAudio(true);
+    } catch (error) {
+      console.error('Failed to stop recording:', error);
+    }
+  };
+
+  // Pause recording
+  const handlePauseRecording = async () => {
+    try {
+      await Sound.pauseRecorder();
+      setIsPaused(true);
+    } catch (error) {
+      console.error('Failed to pause recording:', error);
+    }
+  };
+
+  // Resume recording
+  const handleResumeRecording = async () => {
+    try {
+      await Sound.resumeRecorder();
+      setIsPaused(false);
+    } catch (error) {
+      console.error('Failed to resume recording:', error);
+    }
+  };
+
+  // Delete recording
+  const handleDeleteRecording = async () => {
+    try {
+      await Sound.stopRecorder();
+      Sound.removeRecordBackListener();
+
+      // Delete file if exists
+      if (audioFilePath && await RNFS.exists(audioFilePath)) {
+        await RNFS.unlink(audioFilePath);
+      }
+
+      setIsRecording(false);
+      setIsPaused(false);
+      setHasRecordedAudio(false);
+      setAudioFilePath('');
+      setRecordTime('00:00');
+    } catch (error) {
+      console.error('Failed to delete recording:', error);
+    }
+  };
+
+  // Play audio preview
+  const handlePlayPreview = async () => {
+    try {
+      if (!audioFilePath) return;
+
+      await Sound.startPlayer(audioFilePath);
+      setIsPlayingPreview(true);
+
+      Sound.addPlayBackListener((e) => {
+        if (e.currentPosition === e.duration) {
+          Sound.stopPlayer();
+          setIsPlayingPreview(false);
+        }
+      });
+    } catch (error) {
+      console.error('Failed to play audio:', error);
+    }
+  };
+
+  // Pause audio preview
+  const handlePausePreview = async () => {
+    try {
+      await Sound.pausePlayer();
+      setIsPlayingPreview(false);
+    } catch (error) {
+      console.error('Failed to pause audio:', error);
+    }
+  };
+
+  // Send audio message
+  const handleSendAudio = async () => {
+    if (!audioFilePath) return;
+
+    // Stop playing if currently playing
+    if (isPlayingPreview) {
+      await Sound.stopPlayer();
+      Sound.removePlayBackListener();
+      setIsPlayingPreview(false);
+    }
+
     const newMessage = {
       id: (chatMessages?.length + 1)?.toString(),
       audio: true,
-      // file: audioFilePath,
+      audioPath: audioFilePath,
+      audioDuration: recordTime,
       time: getCurrentTime(),
       date: getCurrentDate(),
       isSender: true,
     };
 
     setChatMessages(prev => [...prev, newMessage]);
-    setAudioFilePath(''); // Clear audio file path
+
+    // Reset states
+    setAudioFilePath('');
     setHasRecordedAudio(false);
+    setRecordTime('00:00');
+  };
+
+  // Handle audio message playback
+  const handleAudioMessagePress = async (messageId: string, audioPath?: string) => {
+    try {
+      if (!audioPath) {
+        console.error('No audio path provided');
+        return;
+      }
+
+      // If this audio is already playing, pause it
+      if (playingAudioId === messageId) {
+        await Sound.stopPlayer();
+        Sound.removePlayBackListener();
+        setPlayingAudioId(null);
+        return;
+      }
+
+      // Stop any currently playing audio
+      if (playingAudioId) {
+        await Sound.stopPlayer();
+        Sound.removePlayBackListener();
+      }
+
+      // Start playing the new audio
+      await Sound.startPlayer(audioPath);
+      setPlayingAudioId(messageId);
+
+      Sound.addPlayBackListener((e) => {
+        // When audio finishes playing
+        if (e.currentPosition === e.duration) {
+          Sound.stopPlayer();
+          Sound.removePlayBackListener();
+          setPlayingAudioId(null);
+        }
+      });
+    } catch (error) {
+      console.error('Failed to play audio message:', error);
+      setPlayingAudioId(null);
+    }
   };
 
   useEffect(() => {
@@ -323,6 +659,16 @@ const ChatScreen = ({ navigation }) => {
       setChatMessages(defaultMessages);
     }
   }, [screenType]);
+
+  // Cleanup audio recorder and player on component unmount
+  useEffect(() => {
+    return () => {
+      Sound.removeRecordBackListener();
+      Sound.removePlayBackListener();
+      Sound.stopRecorder();
+      Sound.stopPlayer();
+    };
+  }, []);
   const handleChatWithUs = () => {
     setScreenType('support');
   };
@@ -372,6 +718,10 @@ const ChatScreen = ({ navigation }) => {
         isSender={item?.isSender}
         file={item?.file}
         audio={item?.audio}
+        audioDuration={item?.audioDuration}
+        audioPath={item?.audioPath}
+        onAudioPress={() => handleAudioMessagePress(item?.id, item?.audioPath)}
+        isPlayingAudio={playingAudioId === item?.id}
         name={item?.name}
         size={item?.size}
         showTime={isLastOfGroup}
@@ -431,13 +781,36 @@ const ChatScreen = ({ navigation }) => {
       <View
         style={isRecording ? styles.recordContainer : styles.inputContainer}>
         {isRecording ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={styles.deleteIconWrapper}>
+          <View style={styles.recordingControls}>
+            {/* Delete button */}
+            <TouchableOpacity
+              style={styles.deleteIconWrapper}
+              onPress={handleDeleteRecording}
+            >
               <SvgXml xml={deleteRecord} />
+            </TouchableOpacity>
+
+            {/* Recording duration */}
+            <View style={styles.recordingTimer}>
+              <View style={styles.recordingDot} />
+              <Text style={styles.recordingText}>{recordTime}</Text>
             </View>
-            <View style={styles.pauseIconWrapper}>
-              <SvgXml xml={pauseRecord} />
-            </View>
+
+            {/* Pause/Resume button */}
+            <TouchableOpacity
+              style={styles.pauseIconWrapper}
+              onPress={isPaused ? handleResumeRecording : handlePauseRecording}
+            >
+              <SvgXml xml={isPaused ? record : pauseRecord} />
+            </TouchableOpacity>
+
+            {/* Stop & Save button */}
+            <TouchableOpacity
+              style={styles.sendRecordIcon}
+              onPress={handleStopRecording}
+            >
+              <SvgXml xml={sendRecordIcon} />
+            </TouchableOpacity>
           </View>
         ) : (
           <TouchableOpacity
@@ -447,65 +820,133 @@ const ChatScreen = ({ navigation }) => {
           </TouchableOpacity>
         )}
 
-        <View style={styles.subInputContainer}>
-          <TextInput
-            placeholder="Write a message..."
-            style={styles.input}
-            value={message}
-            onChangeText={setMessage}
-          />
-          <SvgXml xml={attachmentIcon} />
-        </View>
-        {screenType === 'support' && message?.trim() === '' ? (
-          <TouchableOpacity
-            onPress={hasRecordedAudio ? handleSendAudio : handleRecordMessage}
-            style={isRecording ? styles.sendRecordIcon : styles.sendIcon}>
-            <SvgXml
-              xml={
-                hasRecordedAudio
-                  ? sendIcon
-                  : isRecording
-                    ? sendRecordIcon
-                    : record
-              }
-              color="black"
+        {!isRecording && (
+          <View style={styles.subInputContainer}>
+            <TextInput
+              placeholder="Write a message..."
+              style={styles.input}
+              value={message}
+              onChangeText={setMessage}
             />
-          </TouchableOpacity>
-        ) : (
+            <TouchableOpacity onPress={handleAttachmentPress}>
+              <SvgXml xml={attachmentIcon} />
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {screenType === 'support' && message?.trim() === '' && !isRecording ? (
+          hasRecordedAudio ? (
+            <TouchableOpacity
+              onPress={handleSendAudio}
+              style={styles.sendIcon}>
+              <SvgXml xml={sendIcon} />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={handleStartRecording}
+              style={styles.sendIcon}>
+              <SvgXml xml={record} />
+            </TouchableOpacity>
+          )
+        ) : !isRecording ? (
           <TouchableOpacity onPress={handleSendMessage} style={styles.sendIcon}>
             <SvgXml xml={sendIcon} />
           </TouchableOpacity>
-        )}
-        {/* {screenType === 'support'  && (
-          <TouchableOpacity style={styles.sendIcon} onPress={isRecording ? handleRecordMessage : handleSendAudio}>
-          <SvgXml xml={ isRecording ? record : sendIcon} />
-          </TouchableOpacity>
-        )}
-        {screenType != 'support'  && (
-          <TouchableOpacity style={styles.sendIcon} onPress={handleSendMessage}>
-          <SvgXml xml={sendIcon} />
-          </TouchableOpacity>
-        )} */}
-
-        {/* <TouchableOpacity style={styles.sendIcon} onPress={screenType === 'support' ? handleRecordMessage :handleSendMessage}>
-        <SvgXml xml={screenType === 'support' ? record : sendIcon} />
-        </TouchableOpacity> */}
+        ) : null}
       </View>
-      <Modal visible={showEmojiPicker} transparent animationType="slide">
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'flex-end',
-            backgroundColor: 'rgba(0,0,0,0.3)',
-          }}>
-          <View style={{ backgroundColor: 'white', height: 'auto', width: 'auto' }}>
-            <Picker
-              style={{ backgroundColor: 'green', height: 'auto', width: '100%', }}
-              onSelect={addEmoji}
-            />
+
+      {/* Audio Preview - shown after recording is stopped */}
+      {hasRecordedAudio && !isRecording && (
+        <View style={styles.audioPreview}>
+          <TouchableOpacity onPress={handleDeleteRecording}>
+            <Text style={styles.removeAttachment}>×</Text>
+          </TouchableOpacity>
+
+          <View style={styles.audioInfo}>
+            <TouchableOpacity
+              onPress={isPlayingPreview ? handlePausePreview : handlePlayPreview}
+              style={styles.playButton}
+            >
+              <Text style={styles.audioIcon}>{isPlayingPreview ? '⏸️' : '▶️'}</Text>
+            </TouchableOpacity>
+            <Text style={styles.audioDuration}>{recordTime}</Text>
           </View>
         </View>
+      )}
+
+      {/* Attachment Preview */}
+      {selectedAttachment && (
+        <View style={styles.attachmentPreview}>
+          <View style={styles.attachmentInfo}>
+            <Text style={styles.attachmentName} numberOfLines={1}>
+              {selectedAttachment.type === 'image' ? '📷 ' : '📄 '}
+              {selectedAttachment.name}
+            </Text>
+            <Text style={styles.attachmentSize}>
+              {formatFileSize(selectedAttachment.size)}
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => setSelectedAttachment(null)}>
+            <Text style={styles.removeAttachment}>×</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Attachment Options Modal */}
+      <Modal
+        visible={showAttachmentOptions}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowAttachmentOptions(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowAttachmentOptions(false)}
+        >
+          <View style={styles.attachmentOptionsContainer}>
+            <Text style={styles.attachmentOptionsTitle}>Choose Attachment</Text>
+
+            <TouchableOpacity
+              style={styles.attachmentOption}
+              onPress={handlePickDocument}
+            >
+              <View style={styles.optionIconContainer}>
+                <Text style={styles.optionIcon}>📄</Text>
+              </View>
+              <Text style={styles.optionText}>Document</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.attachmentOption}
+              onPress={handleTakePhoto}
+            >
+              <View style={styles.optionIconContainer}>
+                <Text style={styles.optionIcon}>📷</Text>
+              </View>
+              <Text style={styles.optionText}>Camera</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.attachmentOption}
+              onPress={handlePickImage}
+            >
+              <View style={styles.optionIconContainer}>
+                <Text style={styles.optionIcon}>🖼️</Text>
+              </View>
+              <Text style={styles.optionText}>Gallery</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
       </Modal>
+
+      <EmojiPicker
+        onEmojiSelected={handleEmojiSelect}
+        open={isEmojiOpen}
+        onClose={() => setIsEmojiOpen(false)}
+        enableSearchBar
+        enableRecentlyUsed
+      />
     </View>
   );
 };
