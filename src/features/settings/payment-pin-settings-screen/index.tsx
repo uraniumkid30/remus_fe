@@ -1,20 +1,20 @@
 import PageWrapper from '@shared/components/page-wrapper';
 import React from 'react';
-import {View} from 'react-native';
+import { View } from 'react-native';
 import Text from '@shared/components/text-component';
 import ProfileOption from '@shared/components/profile-option';
 import ToggleWithLabel from '@shared/components/toggle-with-label';
-import {SvgXml} from 'react-native-svg';
-import {chevronArrowRight} from '@assets/svgs/SvgConstants.ts';
+import { SvgXml } from 'react-native-svg';
+import { chevronArrowRight } from '@assets/svgs/SvgConstants.ts';
 import styles from './styles';
 
-const PaymentPinSettingsScreen = () => {
+const PaymentPinSettingsScreen = ({ navigation }) => {
   const handleChangePin = () => {
-    console.log('Change Payment PIN');
+    navigation.navigate('PinSetScreen', { type: 'change' });
   };
 
   const handleForgotPin = () => {
-    console.log('Forgot Payment PIN');
+    navigation.navigate('VerifyOtpApp', { type: 'pin' });
   };
 
   const handleFingerprintToggle = (value: boolean) => {
