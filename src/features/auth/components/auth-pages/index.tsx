@@ -1,6 +1,6 @@
-import React, {ReactElement} from 'react';
+import React, { ReactElement } from 'react';
 import styles from './styles';
-import {View} from 'react-native';
+import { View } from 'react-native';
 import AuthHeader from '@features/auth/components/auth_header';
 import AuthFooter from '@features/auth/components/auth-footer';
 
@@ -15,13 +15,17 @@ export interface IAuthPages {
     | 'verifyBVN'
     | 'kyc'
     | 'linkNin'
+    | 'pinSet'
+    | 'pinChange'
+    | 'passKeySet'
+    | 'passKeyChange'
     | 'verifyPhoneNumber'
     | 'verifyFace'
     | 'createPasskey';
   children: ReactElement;
 }
 
-const AuthPages = ({children, type}: IAuthPages) => {
+const AuthPages = ({ children, type }: IAuthPages) => {
   return (
     <View style={styles.container}>
       <AuthHeader type={type} />
@@ -30,6 +34,10 @@ const AuthPages = ({children, type}: IAuthPages) => {
         type !== 'resetPasskey' &&
         type !== 'kyc' &&
         type !== 'linkNin' &&
+        type !== 'pinSet' &&
+        type !== 'pinChange' &&
+        type !== 'passKeySet' &&
+        type !== 'passKeyChange' &&
         type !== 'verifyFace' && <AuthFooter type={type} />}
     </View>
   );

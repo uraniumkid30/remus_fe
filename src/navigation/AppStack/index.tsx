@@ -31,6 +31,8 @@ import EditLanguageScreen from '@features/settings/edit-language-screen';
 import SigninSettingsScreen from '@features/settings/signin-settings-screen';
 import PaymentPinSettingsScreen from '@features/settings/payment-pin-settings-screen';
 import PrivacyPolicy from '@features/profile/privacy-policy';
+import PinSetScreen from '@features/settings/pin-set-screen';
+import VerifyOtp from '@features/settings/verify-otp';
 
 export type AppStackParamList = {
   Tabs: undefined;
@@ -71,6 +73,8 @@ export const AppScreens = [
   { name: 'PaymentPinSettingsScreen', component: PaymentPinSettingsScreen, options: {headerShown:false} },
   { name: 'SignInSettingsScreen', component: SigninSettingsScreen, options: {headerShown:false} },
   { name: 'PrivacyPolicy', component: PrivacyPolicy, options: {headerShown:false} },
+  { name: 'PinSetScreen', component: PinSetScreen, options: {headerShown:false} },
+  { name: 'VerifyOtpApp', component: VerifyOtp, options: {headerShown:false} },
 ];
 
 export default AppScreens;
