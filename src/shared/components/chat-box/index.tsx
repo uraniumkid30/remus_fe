@@ -21,6 +21,10 @@ interface ChatInput {
   showTime: boolean;
   file?: boolean;
   audio?: boolean;
+  audioDuration?: string;
+  audioPath?: string;
+  onAudioPress?: () => void;
+  isPlayingAudio?: boolean;
 }
 
 const ChatBox = ({
@@ -31,6 +35,10 @@ const ChatBox = ({
   name,
   size,
   audio,
+  audioDuration,
+  audioPath,
+  onAudioPress,
+  isPlayingAudio,
   showTime,
 }: ChatInput) => {
   return (
@@ -91,7 +99,11 @@ const ChatBox = ({
         )}
 
         {audio && (
-          <TouchableOpacity style={styles.audioContainer}>
+          <TouchableOpacity
+            style={styles.audioContainer}
+            onPress={onAudioPress}
+            activeOpacity={0.7}
+          >
             <View
               style={
                 isSender ? styles.senderIconStyle : styles.receiverIconStyle
@@ -111,7 +123,7 @@ const ChatBox = ({
                 style={
                   isSender ? styles.senderFileText : styles.receiverFileText
                 }>
-                {audio.size} Kb
+                {isPlayingAudio ? '⏸ ' : ''}{audioDuration || '00:00'}
               </Text>
             </View>
           </TouchableOpacity>
