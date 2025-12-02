@@ -11,7 +11,7 @@ import {
   profileTransactionHistoryIcon,
   rateUsIcon,
   settingsIcon,
-  statementIcon
+  statementIcon,
 } from '@assets/svgs/SvgConstants.ts';
 import { setLogout } from '@features/auth/slices/authSlice';
 import { HelpIconSvg } from '@features/home/HomeSvgs.tsx';
@@ -28,10 +28,10 @@ import { SvgXml } from 'react-native-svg';
 
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useAppDispatch();
-    const logout = () => {
-      dispatch(setLogout());
-    };
-    
+  const logout = () => {
+    dispatch(setLogout());
+  };
+
   return (
     <PageWrapper title={'Profile'}>
       <View className={'flex-1 -mt-10'}>
@@ -41,7 +41,9 @@ const ProfileScreen = ({ navigation }) => {
           <Pressable
             style={styles.shadowStyle}
             className={'flex flex-row mt-4 items-center  p-4 rounded-xl'}
-            onPress={() => { navigation.navigate('QRCodeGenerated', { screenType: 'profile' }) }}
+            onPress={() => {
+              navigation.navigate('QRCodeGenerated', { screenType: 'profile' });
+            }}
           >
             <Image source={QRCodeImage} className={'h-14 w-14 mr-5'} />
             <View>
@@ -86,13 +88,16 @@ const ProfileScreen = ({ navigation }) => {
               leftIcon={<SvgXml xml={linkNinIcon} />}
               label={'Link NIN'}
               rightIcon={<SvgXml xml={chevronArrowRight} />}
-              onPress={() => {navigation.navigate('LinkNin')}}
+              onPress={() => {
+                navigation.navigate('LinkNin');
+              }}
             />
           </View>
           <View style={styles.shadowStyle} className={'mt-4 p-4 rounded-xl'}>
             <ProfileOption
               leftIcon={<HelpIconSvg color={palette.icon} />}
               label={'Help and Support'}
+              onPress={() => navigation.navigate('ContactUsScreen')}
             />
             <ProfileOption
               leftIcon={<SvgXml xml={profileShareIcon} />}
