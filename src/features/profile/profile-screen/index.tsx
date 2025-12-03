@@ -73,6 +73,7 @@ const ProfileScreen = ({ navigation }) => {
               leftIcon={<SvgXml xml={accountLimitsIcon} />}
               label={'Upgrade Account Limit'}
               rightIcon={<SvgXml xml={chevronArrowRight} />}
+              onPress={() => {navigation.navigate('AllTiersScreen');}}
             />
             {/* <ProfileOption
               leftIcon={<SvgXml xml={cardNumberIcon} />}
