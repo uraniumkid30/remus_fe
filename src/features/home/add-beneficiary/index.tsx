@@ -15,21 +15,22 @@ const AddBeneficiary = ({navigation}) => {
       <View className={'flex-1'}>
         <SingleBeneficiaryOptionItem
           icon={scanSvg}
-          text={'Add by scanning QR code'}
-          handlePress={() => console.log(1)}
+          text={'Scan Remus QR code'}
+          handlePress={() => navigation.navigate('UploadQrCode', {isPayment: true, isCamera: true})}
         />
         <View className={'h-4'} />
         <SingleBeneficiaryOptionItem
           icon={uploadSvg}
-          text={'Upload QR code beneficiary QR code'}
-          handlePress={() => navigation.navigate('UploadQrCode')}
-        />
-        <View className={'h-4'} />
+          text={'Upload Remus QR code'}
+          handlePress={() =>
+            navigation.navigate('UploadQrCode', {isPayment: true})
+          }        />
+        {/* <View className={'h-4'} />
         <SingleBeneficiaryOptionItem
           icon={addAccountSvg}
           text={'Add a bank account'}
           handlePress={() => navigation.navigate('AddWithdrawalAccount', {type: 'beneficiary'})}
-        />
+        /> */}
       </View>
     </PageWrapper>
   );

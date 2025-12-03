@@ -3,7 +3,7 @@ import styles from './styles';
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '@features/home/home-screen';
-import { View, Text, Image, Platform } from 'react-native';
+import { View, Text, Image, Platform, ScrollView } from 'react-native';
 import { HelpIconSvg, HomeIconSvg } from '@features/home/HomeSvgs.tsx';
 import {
   ActiveBackgroundImage,
@@ -135,7 +135,7 @@ export const More = ({ navigation }) => {
       showBackArrow={false}
       showHeader={true}
       subtitle="We want to hear from you">
-      <View>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.imageContainer}>
           <Image source={ContactUsImage1} style={styles.imageSize} />
         </View>
@@ -159,8 +159,9 @@ export const More = ({ navigation }) => {
             icon={chatWithUs}
             handlePress={() => navigation.navigate('ChatScreen')}
           />
+          <View className='h-40' />
         </View>
-      </View>
+      </ScrollView>
     </PageWrapper>
   );
 };

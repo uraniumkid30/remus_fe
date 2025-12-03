@@ -5,7 +5,7 @@ import Text from '@shared/components/text-component';
 import PageWrapper from '@shared/components/page-wrapper';
 import Svg, { Rect, SvgXml } from 'react-native-svg';
 import { palette } from '@styles/palette.ts';
-import { addCircleSvg } from '@assets/svgs/SvgConstants.ts';
+import { addCircleSvg, roundTick } from '@assets/svgs/SvgConstants.ts';
 import QrScanResultComponent from '@shared/components/qr-scan-result-component';
 import PrimaryButton from '@shared/components/primary-button';
 import StatusBottomSheet from '@shared/components/status-bottom-sheet';
@@ -38,6 +38,7 @@ const UploadQrCode = ({ navigation, route }) => {
   const [uploadedFile, setUploadedFile] =
     useState<DocumentPickerResponse | null>(null);
   const [statusVisible, setStatusVisible] = useState(false);
+  
 
   // BUTTON TEXT LOGIC
   const buttonText = useMemo(() => {
@@ -187,7 +188,7 @@ const UploadQrCode = ({ navigation, route }) => {
       </Pressable>
 
       {/* Continue CTA after upload */}
-      {uploadedFile && (
+      {uploadedFile && !isPayment && (
         <View>
           <Text style={{ fontSize: 16, marginBottom: 10, textAlign: 'center' }}>
             This seems not to be a Remus code. You can only send money to Remus
@@ -202,10 +203,28 @@ const UploadQrCode = ({ navigation, route }) => {
           />
         </View>
       )}
+      {uploadedFile && isPayment && (
+        <View>
+          <View style={styles.accountConfirmed}>
+            <SvgXml xml={roundTick} />
+            <Text style={styles.accoutConfirmedText}>Account confirmed</Text>
+          </View>
+          <View className="h-7" />
+
+          <Text style={styles.accoutConfirmedName}>
+            Ngozi Rachael
+          </Text>
+          <View className="h-7" />
+
+          <PrimaryButton
+            gradient
+            text="Confirm beneficiary"
+            handlePress={() => setStatusVisible(true)}
+          />
+        </View>
+      )}
     </>
   );
-
-  // --- MAIN RENDER --------------------------------------------------
 
   return (
     <PageWrapper
