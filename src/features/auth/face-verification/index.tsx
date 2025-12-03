@@ -44,7 +44,7 @@ const FaceVerification = ({navigation}) => {
           />
           <View className="h-4" />
           <SecondaryButton
-            handlePress={handleCancel}
+            handlePress={()=>{}}
             text={'Cancel'}
             shouldHaveFlex={false}
           />

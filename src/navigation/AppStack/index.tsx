@@ -33,6 +33,8 @@ import PaymentPinSettingsScreen from '@features/settings/payment-pin-settings-sc
 import PrivacyPolicy from '@features/profile/privacy-policy';
 import PinSetScreen from '@features/settings/pin-set-screen';
 import VerifyOtp from '@features/settings/verify-otp';
+import ContactUsScreen from '@features/profile/contact-us-screen';
+import SelectAssociatedAccountScreen from '@features/home/add-money';
 
 export type AppStackParamList = {
   Tabs: undefined;
@@ -75,6 +77,8 @@ export const AppScreens = [
   { name: 'PrivacyPolicy', component: PrivacyPolicy, options: {headerShown:false} },
   { name: 'PinSetScreen', component: PinSetScreen, options: {headerShown:false} },
   { name: 'VerifyOtpApp', component: VerifyOtp, options: {headerShown:false} },
+  { name: 'ContactUsScreen', component: ContactUsScreen, options: {headerShown:false} },
+  { name: 'SelectAssociatedAccountScreen', component: SelectAssociatedAccountScreen, options: {headerShown:false} },
 ];
 
 export default AppScreens;

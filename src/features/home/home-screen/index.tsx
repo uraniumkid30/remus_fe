@@ -19,7 +19,10 @@ import BottomSheet from '@shared/components/bottom-sheet';
 import { SvgXml } from 'react-native-svg';
 import { bank } from '@assets/svgs/SvgConstants';
 import RequestPayment from '../components/request-payment';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 const beneficiaries = [
   'Mary',
@@ -39,7 +42,7 @@ const beneficiaries = [
   'John',
   'Nifemi',
   'Aderonmu',
-  'Aniyi'
+  'Aniyi',
 ];
 
 const fundOptions = [
@@ -64,8 +67,7 @@ const fundOptions = [
 ];
 
 const HomeScreen = ({ navigation }) => {
-
-    const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
 
   const [modalVisible, setModalVisible] = useState(false);
   const handleOpenBottomSheet = () => {
@@ -80,7 +82,12 @@ const HomeScreen = ({ navigation }) => {
         <WalletCard />
         <CompleteAccountSetup />
         <View className="flex-row mb-5 justify-evenly items-center">
-          <AddFundCard onPress={handleOpenBottomSheet} />
+          <AddFundCard
+            onPress={() => {
+              navigation.navigate('SelectAssociatedAccountScreen', {screen: 'addMoney'});
+            }}
+          />
+          {/* <AddFundCard onPress={handleOpenBottomSheet} /> */}
           <WithdrawCard />
           <RequestPayment />
         </View>
@@ -117,7 +124,9 @@ const HomeScreen = ({ navigation }) => {
                 className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]"
               >
                 <Pressable>
-                  <Text className="font-[Lato-700] font-bold text-xs">{val}</Text>
+                  <Text className="font-[Lato-700] font-bold text-xs">
+                    {val}
+                  </Text>
                 </Pressable>
               </View>
             ))}

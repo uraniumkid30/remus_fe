@@ -8,12 +8,14 @@ import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import VerifyPINComponent from '@shared/components/verify-PIN-component';
 import PageWrapper from '@shared/components/page-wrapper';
 
-const VerifyOptions = () => {
+const VerifyOptions = ({navigation, route}) => {
   const [selectedOption, setSelectedOption] = useState<
     'fingerprint' | 'passkey' | 'faceId'
   >('passkey');
   const [title, setTitle] = useState<string>('');
   const [subTitle, setSubTitle] = useState<string>('');
+
+  const screenType = route?.params?.screen
 
   useEffect(() => {
     if (selectedOption === 'faceId'){

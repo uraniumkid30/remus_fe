@@ -25,14 +25,14 @@ const PaymentMethods = ({navigation}) => {
             navigation.navigate('UploadQrCode', {isPayment: true})
           }
         />
-        <View className={'h-4'} />
+        {/* <View className={'h-4'} />
         <SingleBeneficiaryOptionItem
           icon={addAccountSvg}
           text={'Pay From history'}
           handlePress={() =>
             navigation.navigate('PayFromHistory')
           }
-        />
+        /> */}
       </View>
     </PageWrapper>
   );

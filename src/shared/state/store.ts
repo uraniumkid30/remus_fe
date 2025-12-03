@@ -15,7 +15,7 @@ const reducers = combineReducers({
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  whitelist: ['appState'],
+  whitelist: ['appState', 'auth'],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);

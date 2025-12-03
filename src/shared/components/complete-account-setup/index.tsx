@@ -18,7 +18,7 @@ const CompleteAccountSetup = ({}) => {
           <View style={styles.textContainer}>
             <Text style={styles.title}>Finish setting up your account</Text>
             <PrimaryButton
-              isFull={false}
+              width={"fit"}
               gradient={true}
               text="Finish >"
               handlePress={() =>
