@@ -1,71 +1,74 @@
-import axios, {Method} from 'axios';
-import store, {RootState}  from '@shared/state/store.ts';
-import {encryptData, decryptData} from '@utils';
+import axios, {AxiosError, Method} from 'axios';
+import store, {RootState} from '@shared/state/store.ts';
 import {BASE_URL} from '@services/url.ts';
 
-// Create an Axios instance
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
+  timeout: 30000,
 });
 
-// Request Interceptor: Encrypt payload and log requests
 axiosInstance.interceptors.request.use(
-  async config => {
-    const token =
-      (store.getState() as RootState)?.auth?.accessToken;
+  config => {
+    const state = store.getState() as RootState;
+    const token = state?.auth?.token;
 
-    console.log('auth token here', token);
-    console.log('Request Headers:', config.headers); // Log headers
-    console.log('Request Data:', config.data);
-    if (config.data) {
-      // config.data = {key: encryptData(config.data)};
-      config.headers['x-language-code'] = 'en';
-      config.headers['Content-Type'] = 'application/json'; // Set header to JSON
-      config.headers.Accept = 'application/json'; // Accept JSON response
-      config.headers['x-affiliate-code'] = 'ENG';
-      config.timeout = 300000;
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    config.headers.set('Content-Type', 'application/json');
+    config.headers.set('Accept', 'application/json');
+    config.headers.set('x-language-code', 'en');
+    config.headers.set('x-affiliate-code', 'ENG');
 
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.set('Authorization', `Bearer ${token}`);
     }
+
+    console.log('FULL REQUEST OBJECT:', JSON.stringify(config, null, 2));
 
     return config;
   },
-  error => {
-    return Promise.reject(error);
-  },
+  error => Promise.reject(error),
 );
 
 axiosInstance.interceptors.response.use(
-  (response: any) => {
-    // TODO: decrypt the response
+  response => {
+    console.log(
+      'FULL RESPONSE OBJECT: <==>',
+      `URL: ${response?.config?.url}`,
+      JSON.stringify(response?.data, null, 2),
+    );
+    if (
+      response.data &&
+      typeof response.data === 'object' &&
+      'success' in response.data &&
+      'data' in response.data
+    ) {
+      response.data = response.data.data;
+    }
     return response;
   },
+  (error: AxiosError<{ success?: boolean; message?: string; detail?: string; errors?: { detail?: string } }>) => {
+    const serverMessage =
+      error.response?.data?.message ||
+      error.response?.data?.errors?.detail ||
+      error.response?.data?.detail ||
+      error.message ||
+      'An error occurred';
 
-  error => {
-    let errorMessage = 'An error occurred';
+    console.log(
+      'FULL ERROR OBJECT: <==>',
+      `URL: ${error.response?.config?.url}`,
+      JSON.stringify(error.response?.data, null, 2),
+    );
 
-    if (error.response) {
-      const {status, data} = error.response;
-      const errorData = data?.message;
-
-      console.log('errorData', errorData);
-    } else {
-      errorMessage = 'No response from server';
-    }
-    // console.log('FULL ERROR OBJECT:', JSON.stringify(error, null, 2));
-
-    return Promise.reject(new Error(errorMessage));
+    return Promise.reject(new Error(serverMessage));
   },
 );
+
 export const axiosBaseQuery = async ({
-                                       url,
-                                       method,
-                                       body,
-                                       baseUrl = BASE_URL,
-                                     }: {
+  url,
+  method,
+  body,
+  baseUrl = BASE_URL,
+}: {
   url: string;
   method?: string;
   body?: object;
@@ -78,13 +81,12 @@ export const axiosBaseQuery = async ({
       data: body,
       baseURL: baseUrl,
     });
-    return {data: result.data}; // Return the result
-  } catch (axiosError) {
-    let err = axiosError;
+    return {data: result.data};
+  } catch (axiosError: any) {
     return {
       error: {
-        status: err.response?.status,
-        data: err.response?.data || err.message,
+        status: axiosError.response?.status,
+        data: axiosError.response?.data || axiosError.message,
       },
     };
   }

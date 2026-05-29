@@ -14,29 +14,68 @@ import {
   statementIcon,
 } from '@assets/svgs/SvgConstants.ts';
 import { setLogout } from '@features/auth/slices/authSlice';
+import { clearWallet } from '@features/home/slices/walletSlice';
+import { clearTransactions } from '@features/home/slices/transactionSlice';
+import { clearBankDetails } from '@features/home/slices/bankDetailSlice';
+import { clearBeneficiaries } from '@features/home/slices/beneficiarySlice';
+import { clearProfile } from '@features/profile/slices/profileSlice';
+import { clearTier } from '@features/profile/slices/tierSlice';
 import { HelpIconSvg } from '@features/home/HomeSvgs.tsx';
 import styles from '@features/profile/profile-screen/styles.ts';
 import PageWrapper from '@shared/components/page-wrapper';
 import ProfileImage from '@shared/components/profile-image';
 import ProfileOption from '@shared/components/profile-option';
 import Text from '@shared/components/text-component';
-import { useAppDispatch } from '@shared/state/store';
+import { useAppDispatch, useAppSelector } from '@shared/state/store';
 import { palette } from '@styles/palette.ts';
-import React from 'react';
+import { authService } from '@services/authService';
+import { setProfile } from '@features/profile/slices/profileSlice';
+import { setTier } from '@features/profile/slices/tierSlice';
+import React, { useEffect } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useAppDispatch();
+  const profileData = useAppSelector(state => state.profile.data);
+
+  const displayName = profileData?.first_name && profileData?.last_name
+    ? `${profileData.first_name} ${profileData.last_name}`
+    : profileData?.first_name ?? '—';
+
+  useEffect(() => {
+    authService.getProfile().then(res => {
+      const {user, current_tier, next_tier} = res.data;
+      dispatch(setProfile({
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone_number: user.phone_no,
+        qr_image: user.qr?.qr_image,
+        profile_picture: user.profile.profile_picture,
+        date_of_birth: user.profile.date_of_birth,
+        show_dob_public: user.profile.show_dob_public,
+        customer_id: user.profile.customer_id,
+      }));
+      dispatch(setTier({current_tier, next_tier}));
+    }).catch(() => {});
+  }, [dispatch]);
+
   const logout = () => {
     dispatch(setLogout());
+    dispatch(clearWallet());
+    dispatch(clearProfile());
+    dispatch(clearTier());
+    dispatch(clearTransactions());
+    dispatch(clearBankDetails());
+    dispatch(clearBeneficiaries());
   };
 
   return (
     <PageWrapper title={'Profile'}>
       <View className={'flex-1 -mt-10'}>
         <ProfileImage showCamera={false} />
-        <Text className={'text-center font-bold'}>Tobi Chinedu</Text>
+        <Text className={'text-center font-bold'}>{displayName}</Text>
         <ScrollView className={'p-1'} showsVerticalScrollIndicator={false}>
           <Pressable
             style={styles.shadowStyle}
@@ -45,7 +84,10 @@ const ProfileScreen = ({ navigation }) => {
               navigation.navigate('QRCodeGenerated', { screenType: 'profile' });
             }}
           >
-            <Image source={QRCodeImage} className={'h-14 w-14 mr-5'} />
+            <Image
+              source={profileData?.qr_image ? {uri: profileData.qr_image} : QRCodeImage}
+              className={'h-14 w-14 mr-5'}
+            />
             <View>
               <Text className={'mb-2 text-base font-bold text-icon'}>
                 My account Information

@@ -15,10 +15,10 @@ const AuthHeader = ({type}: IAuthType) => {
   const firstname =
     user?.firstname &&
     user?.firstname?.charAt(0).toUpperCase() + user?.firstname!.slice(1);
-  console.log('header', user?.email);
+  // console.log('header', user?.email);
 
   const username = firstname ? firstname : 'back';
-  console.log('uernane', username);
+  // console.log('uernane', username);
 
   const menu = {
     signUp: {

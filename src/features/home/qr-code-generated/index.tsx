@@ -7,9 +7,11 @@ import PrimaryButton from '@shared/components/primary-button';
 import { SvgXml } from 'react-native-svg';
 import { downloadQr, shareDetailsIcon } from '@assets/svgs/SvgConstants';
 import SecondaryButton from '@shared/components/secondary-button';
+import { useAppSelector } from '@shared/state/store';
 
 const QRCodeGenerated = ({ navigation, route }) => {
   const screen = route?.params?.screenType;
+  const qrImage = useAppSelector(state => state.profile.data?.qr_image);
 
   return (
     <PageWrapper
@@ -23,7 +25,10 @@ const QRCodeGenerated = ({ navigation, route }) => {
       <ScrollView style={styles.mainContainer}>
         <View>
           <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-            <Image source={QRGeneratedCodeImage} height={126} width={126} />
+            <Image
+            source={qrImage ? {uri: qrImage} : QRGeneratedCodeImage}
+            style={{height: 200, width: 200}}
+          />
           </View>
           {screen === 'request' ? (
             <View style={{ gap: 20, marginTop: 30 }}>
@@ -75,3 +80,4 @@ const QRCodeGenerated = ({ navigation, route }) => {
 };
 
 export default QRCodeGenerated;
+

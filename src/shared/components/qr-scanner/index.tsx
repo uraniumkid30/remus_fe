@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Linking, Dimensions } from 'react-native';
+import { View, StyleSheet, Linking, Dimensions, PermissionsAndroid, Platform, TouchableOpacity } from 'react-native';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import Text from '@shared/components/text-component';
 
@@ -17,32 +17,52 @@ const QrScanner = ({
   instructionText = 'Scan a QR code to proceed.',
 }: QrScannerProps) => {
   const [scanned, setScanned] = React.useState(false);
+  const [hasPermission, setHasPermission] = React.useState<boolean | null>(
+    Platform.OS === 'ios' ? true : null,
+  );
+
+  React.useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).then(
+      result => setHasPermission(result === PermissionsAndroid.RESULTS.GRANTED),
+    ).catch(() => setHasPermission(false));
+  }, []);
 
   const handleBarcodeScan = (event: any) => {
-    console.log('Scan event triggered:', event);
-
-    // Try multiple possible event structures
     const scannedData = event?.nativeEvent?.codeStringValue || event?.data || event;
-
-    console.log('Scanned data:', scannedData);
-
-
     if (scannedData && !scanned) {
       setScanned(true);
-
       if (onScan) {
         onScan(scannedData);
       } else {
-        // Default behavior: open URL
         Linking.openURL(scannedData).catch(err =>
           console.error('An error occurred', err),
         );
       }
-
-      // Reset after 2 seconds to allow scanning again
       setTimeout(() => setScanned(false), 2000);
     }
   };
+
+  if (hasPermission === null) {
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <Text style={styles.permissionText}>Requesting camera permission…</Text>
+      </View>
+    );
+  }
+
+  if (hasPermission === false) {
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <Text style={styles.permissionText}>Camera access denied.</Text>
+        <TouchableOpacity onPress={() => Linking.openSettings()}>
+          <Text style={styles.settingsLink}>Open Settings</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -59,7 +79,8 @@ const QrScanner = ({
         showFrame={true}
         laserColor="red"
         frameColor="white"
-        scanThrottleDelay={1000}
+        barcodeFrameSize={{ width: 260, height: 260 }}
+        scanThrottleDelay={500}
       />
     </View>
   );
@@ -70,6 +91,21 @@ const styles = StyleSheet.create({
     width: '100%',
     height: SCREEN_HEIGHT * 0.7,
     backgroundColor: '#fff',
+  },
+  centered: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  permissionText: {
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  settingsLink: {
+    fontSize: 16,
+    color: '#0099FF',
+    textDecorationLine: 'underline',
   },
   instructionContainer: {
     padding: 20,

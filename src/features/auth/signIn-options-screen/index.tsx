@@ -8,7 +8,8 @@ import SecondaryButton from '@shared/components/secondary-button';
 import FingerprintComponent from '@shared/components/fingerprint-component';
 import FaceIdComponent from '@shared/components/faceId-component';
 
-const SignInOptionsScreen = () => {
+const SignInOptionsScreen = ({route}) => {
+  const phoneNumber: string = route?.params?.phoneNumber ?? '';
   const [selectedOption, setSelectedOption] = useState<
     'fingerprint' | 'passkey' | 'faceId'
   >('passkey');
@@ -30,7 +31,7 @@ const SignInOptionsScreen = () => {
           } flex-1 `}>
           {selectedOption === 'fingerprint' && <FingerprintComponent />}
           {selectedOption === 'faceId' && <FaceIdComponent />}
-          {selectedOption === 'passkey' && <PasswordComponent />}
+          {selectedOption === 'passkey' && <PasswordComponent phoneNumber={phoneNumber} />}
         </View>
 
         <View className="mt-auto">

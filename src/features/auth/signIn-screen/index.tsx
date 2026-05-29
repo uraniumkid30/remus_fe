@@ -3,31 +3,16 @@ import {View} from 'react-native';
 import AuthPages from '@features/auth/components/auth-pages';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import PhoneInput from '@shared/components/phone-input';
-import PasswordInput from '@shared/components/password-input';
-import Button from '@shared/components/button';
 import PrimaryButton from '@shared/components/primary-button';
 
 const SignInScreen = ({navigation}) => {
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  // const {} = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const values = {
-    phone_number: phoneNumber,
-    password,
-  };
-
-  const reset = () => {
-    setPassword('');
-    setPhoneNumber('');
-  };
-
-  const handleSignIn = async () => {
+  const handleSignIn = () => {
+    if (!phoneNumber) return;
     setIsLoading(true);
-    console.log('password and phone_number', values);
-    navigation.navigate('SignInOptions');
-    reset();
+    navigation.navigate('SignInOptions', {phoneNumber});
     setIsLoading(false);
   };
 
@@ -43,11 +28,6 @@ const SignInScreen = ({navigation}) => {
           placeholder="07023456789"
           type="phone"
         />
-        {/* <PasswordInput
-          onChangeText={setPassword}
-          value={password}
-          placeholder="your password..."
-        /> */}
         <View className="h-12" />
 
         <PrimaryButton

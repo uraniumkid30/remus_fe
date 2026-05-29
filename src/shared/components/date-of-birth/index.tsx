@@ -13,14 +13,6 @@ export interface DateFieldProps {
   icon?: React.ReactElement;
 }
 
-const formatDate = (date: Date) => {
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-};
-
 const DateField: React.FC<DateFieldProps> = ({
   selectedDate,
   onDateSelect,
@@ -30,14 +22,12 @@ const DateField: React.FC<DateFieldProps> = ({
 }) => {
   const [showPicker, setShowPicker] = useState(false);
 
-  const handleDateChange = (event, selected) => {
-    if (event.type === "set") {
-      setShowPicker(false);
-      if (selected) {
-        onDateSelect(formatDate(selected));
-      }
-    } else {
-      setShowPicker(false);
+  const handleDateChange = (event: any, selected?: Date) => {
+    setShowPicker(false);
+    if (event.type === "set" && selected) {
+      // Emit ISO string — avoids Hermes date-parsing bugs with localised strings
+      const iso = selected.toISOString().split("T")[0];
+      onDateSelect(iso);
     }
   };
 

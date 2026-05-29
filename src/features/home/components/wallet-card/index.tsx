@@ -2,15 +2,21 @@ import React, {useState} from 'react';
 import {ImageBackground, Pressable, View} from 'react-native';
 import Text from '@shared/components/text-component';
 import {WalletCardImg} from '@assets/images';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import {WalletSvg} from '@features/home/HomeSvgs.tsx';
 import {SvgXml} from 'react-native-svg';
-import {chevronWhiteArrowForward, hideIcon} from '@assets/svgs/SvgConstants.ts';
-import {useNavigation} from '@react-navigation/native';
+import {hideIcon, showIcon} from '@assets/svgs/SvgConstants.ts';
+import {useAppSelector} from '@shared/state/store.ts';
+
+const formatBalance = (amount: string | undefined) => {
+  const num = parseFloat(amount || '0');
+  const [whole, dec] = num.toFixed(2).split('.');
+  return {whole: `₦${parseInt(whole, 10).toLocaleString()}`, dec};
+};
 
 const WalletCard = () => {
   const [showAmount, setShowAmount] = useState(true);
-  const navigation = useNavigation();
+  const walletData = useAppSelector(state => state.wallet.data);
+  const {whole, dec} = formatBalance(walletData?.amount);
+
   return (
     <View className="mt-5 h-28">
       <ImageBackground
@@ -26,7 +32,7 @@ const WalletCard = () => {
               <Pressable
                 onPress={() => setShowAmount(prev => !prev)}
                 className="ml-1">
-                  <SvgXml xml={showAmount ? hideIcon : hideIcon}/>
+                  <SvgXml xml={showAmount ? hideIcon : showIcon}/>
               </Pressable>
             </View>
           </View>
@@ -34,16 +40,12 @@ const WalletCard = () => {
             <>
               {showAmount ? (
                 <Text className=" font-[Lato-900] font-bold tracking-[2.4px] text-white">
-                  <Text className="ml-4 text-white text-2xl font-bold">₦23,000</Text>.75
+                  <Text className="ml-4 text-white text-2xl font-bold">{whole}</Text>.{dec}
                 </Text>
               ) : (
-                <View className="flex-row mt-2 items-center">
-                  {/*<Ionicons name="star" size={18} color="white" />*/}
-                  {/*<Ionicons name="star" size={18} color="white" />*/}
-                  {/*<Ionicons name="star" size={18} color="white" />*/}
-                  {/*<Ionicons name="star" size={18} color="white" />*/}
-                  {/*<Ionicons name="star" size={18} color="white" />*/}
-                </View>
+                <Text className="font-bold tracking-[2.4px] text-white text-2xl">
+                  ••••••
+                </Text>
               )}
             </>
           </View>

@@ -17,7 +17,7 @@ export interface StatusBottomSheetProp {
 }
 
 const StatusBottomSheet: React.FC<StatusBottomSheetProp> = ({
-  modalVisible,
+  modalVisible = true,
   setModalVisible = () => {},
   status,
   statusMessage,
@@ -27,7 +27,6 @@ const StatusBottomSheet: React.FC<StatusBottomSheetProp> = ({
   afterHide,
   setAction,
 }) => {
-  const defaultMessage = status === 'sucess' ? 'Success !' : 'Failed !';
   const renderIcon = () => {
     switch (status) {
       case 'success':

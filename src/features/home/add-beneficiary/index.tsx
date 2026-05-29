@@ -16,14 +16,14 @@ const AddBeneficiary = ({navigation}) => {
         <SingleBeneficiaryOptionItem
           icon={scanSvg}
           text={'Scan Remus QR code'}
-          handlePress={() => navigation.navigate('UploadQrCode', {isPayment: true, isCamera: true})}
+          handlePress={() => navigation.navigate('UploadQrCode', {isPayment: false, isCamera: true})}
         />
         <View className={'h-4'} />
         <SingleBeneficiaryOptionItem
           icon={uploadSvg}
           text={'Upload Remus QR code'}
           handlePress={() =>
-            navigation.navigate('UploadQrCode', {isPayment: true})
+            navigation.navigate('UploadQrCode', {isPayment: false})
           }        />
         {/* <View className={'h-4'} />
         <SingleBeneficiaryOptionItem

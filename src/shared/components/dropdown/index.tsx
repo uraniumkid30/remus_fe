@@ -1,6 +1,6 @@
 import React, {ReactElement, useState} from 'react';
 import styles from './styles';
-import {Pressable, StyleProp, Text, View, ViewStyle} from 'react-native';
+import {Pressable, ScrollView, StyleProp, Text, View, ViewStyle} from 'react-native';
 import {SvgXml} from 'react-native-svg';
 import {dropdown} from '@assets/svgs/SvgConstants';
 
@@ -41,16 +41,21 @@ const Dropdown: React.FC<DropdownProps> = ({
       </Pressable>
       {showDropdown && (
         <View style={[styles.dropDownContainer, dropdownStyles]}>
-          {options
-            .filter(option => option.value != selectedOption.value)
-            .map(option => (
-              <Pressable
-                key={option.value}
-                onPress={() => handleClick(option)}
-                style={styles.dropDownItem}>
-                <Text style={styles.dropDownText}>{option.label}</Text>
-              </Pressable>
-            ))}
+          <ScrollView
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            {options
+              .filter(option => option.value !== selectedOption.value)
+              .map(option => (
+                <Pressable
+                  key={option.value}
+                  onPress={() => handleClick(option)}
+                  style={styles.dropDownItem}>
+                  <Text style={styles.dropDownText}>{option.label}</Text>
+                </Pressable>
+              ))}
+          </ScrollView>
         </View>
       )}
     </View>

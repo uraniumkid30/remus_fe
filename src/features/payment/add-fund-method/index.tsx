@@ -12,6 +12,7 @@ import {
 import styles from '@shared/components/qr-scan-result-component/styles.ts';
 import {QRCodeImage} from '@assets/images';
 import PrimaryButton from '@shared/components/primary-button';
+import {useAppSelector} from '@shared/state/store';
 
 interface IAccountComp {
   accountNumber: string;
@@ -51,6 +52,7 @@ const AccountComp = ({accountName, accountNumber,bankName}: IAccountComp) => {
 };
 
 const RequestFund = () => {
+  const qrImage = useAppSelector(state => state.profile.data?.qr_image);
   return (
     <>
       <View
@@ -60,9 +62,7 @@ const RequestFund = () => {
         <View className={'mx-auto'}>
           <SvgXml xml={smallRemusLogo} style={styles.absolute} />
           <Image
-            source={QRCodeImage}
-            height={2}
-            width={26}
+            source={qrImage ? {uri: qrImage} : QRCodeImage}
             className={'w-72 h-72 my-auto'}
           />
         </View>

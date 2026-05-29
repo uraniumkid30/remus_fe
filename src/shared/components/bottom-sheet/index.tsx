@@ -1,15 +1,15 @@
-import {useIsFocused} from '@react-navigation/native';
-import React, {FC, useEffect, useState} from 'react';
+import React from 'react';
 import {View} from 'react-native';
 import Modal from 'react-native-modal';
 import styles from './styles';
+
 export interface BottomSheetProps {
   content: any;
   show?: boolean;
   dropPress?: () => void;
   afterHide?: () => void;
   disableBackdropPress?: boolean;
-  status?: string
+  status?: string;
 }
 
 const BottomSheet: React.FC<BottomSheetProps> = ({
@@ -18,35 +18,30 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
   dropPress,
   afterHide,
   disableBackdropPress = false,
-  status
+  status,
 }) => {
-  const [isVisible, setIsVisible] = useState(show);
-  useEffect(() => {
-    setIsVisible(show);
-  }, [show]);
-
   const handleClose = () => {
-    console.log('Closing modal');
     if (dropPress) {
       dropPress();
     }
-    setIsVisible(false);
   };
 
-  const handleModalHide = () => {
-    if (afterHide) {
-      afterHide();
-    }
-  };
   return (
     <Modal
-      isVisible={isVisible}
+      isVisible={show}
       avoidKeyboard
-      onBackdropPress={disableBackdropPress ? () => {} : handleClose}
-      onModalHide={handleModalHide}>
+      onBackdropPress={disableBackdropPress ? undefined : handleClose}
+      onModalHide={afterHide}
+      style={{margin: 0, justifyContent: 'flex-end'}}>
       <View style={styles.modalView}>
-        <View style={[styles.gradientBackground, status === 'success'? styles.successBackground : styles.failedBackground]} />
-
+        <View
+          style={[
+            styles.gradientBackground,
+            status === 'success'
+              ? styles.successBackground
+              : styles.failedBackground,
+          ]}
+        />
         <View>{content}</View>
       </View>
     </Modal>

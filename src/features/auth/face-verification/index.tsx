@@ -22,7 +22,6 @@ const FaceVerification = ({navigation}) => {
         contentContainerStyle={{
           flexGrow: 1,
           justifyContent: 'space-evenly',
-          //   alignItems: 'center',
         }}
         keyboardShouldPersistTaps="handled">
         <View className="items-center justify-center">
@@ -44,7 +43,7 @@ const FaceVerification = ({navigation}) => {
           />
           <View className="h-4" />
           <SecondaryButton
-            handlePress={()=>{}}
+            handlePress={handleCancel}
             text={'Cancel'}
             shouldHaveFlex={false}
           />

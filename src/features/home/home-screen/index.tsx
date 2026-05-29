@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import styles from './styles';
 import {
   FlatList,
@@ -23,27 +23,11 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-
-const beneficiaries = [
-  'Mary',
-  'Deola',
-  'John',
-  'Nifemi',
-  'Aluko',
-  'Damola',
-  'Mary',
-  'Deola',
-  'John',
-  'Nifemi',
-  'Aluko',
-  'Aniyi',
-  'Mary',
-  'Deola',
-  'John',
-  'Nifemi',
-  'Aderonmu',
-  'Aniyi',
-];
+import {useAppDispatch, useAppSelector} from '@shared/state/store.ts';
+import {dashboardService} from '@services/dashboardService';
+import {setWallet} from '@features/home/slices/walletSlice';
+import {beneficiaryService} from '@services/beneficiaryService';
+import {setBeneficiaries} from '@features/home/slices/beneficiarySlice';
 
 const fundOptions = [
   {
@@ -68,11 +52,30 @@ const fundOptions = [
 
 const HomeScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const dispatch = useAppDispatch();
+  const beneficiariesData = useAppSelector(state => state.beneficiaries.results ?? []);
+  console.log("Beneficiaries", beneficiariesData);
 
   const [modalVisible, setModalVisible] = useState(false);
   const handleOpenBottomSheet = () => {
     setModalVisible(true);
   };
+
+  useEffect(() => {
+    // dashboardService.getDashboard().then(res => {
+    //   if (res.data?.wallet) {
+    //     dispatch(setWallet(res.data.wallet));
+    //   }
+    // }).catch(() => {});
+
+    beneficiaryService
+      .getBeneficiaries()
+      .then(res => {
+        console.log("RESPONSE", res.data);
+        dispatch(setBeneficiaries(res.data));
+      })
+      .catch(() => {});
+  }, [dispatch]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#FBFDFF]">
@@ -118,18 +121,21 @@ const HomeScreen = ({ navigation }) => {
                 Add
               </Text>
             </Pressable>
-            {beneficiaries.map((val, index) => (
-              <View
-                key={val + index}
-                className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]"
-              >
-                <Pressable>
-                  <Text className="font-[Lato-700] font-bold text-xs">
-                    {val}
-                  </Text>
-                </Pressable>
-              </View>
-            ))}
+            {beneficiariesData.map(b => {
+              const displayName = (b.name ?? `${b.first_name ?? ''} ${b.last_name ?? ''}`.trim()) || 'Unknown';
+              return (
+                <View
+                  key={b.id}
+                  className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]"
+                >
+                  <Pressable>
+                    <Text className="font-[Lato-700] font-bold text-xs">
+                      {displayName}
+                    </Text>
+                  </Pressable>
+                </View>
+              );
+            })}
           </ScrollView>
         </View>
         <TransactionHistoryComponent source={'home'} />

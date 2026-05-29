@@ -92,6 +92,7 @@ const PincodeInput: FC<IPinComponentProps> = ({
   hidden,
   isOtp,
   cellCount = CELL_COUNT,
+  columnGap,
   keyboardType = 'number-pad',
   containerStyles,
 }) => {
@@ -144,7 +145,7 @@ const PincodeInput: FC<IPinComponentProps> = ({
         blurOnSubmit={true}
         autoFocus={autoFocus}
         cellCount={cellCount}
-        rootStyle={[styles.cellContainer]}
+        rootStyle={[styles.cellContainer, columnGap !== undefined && {columnGap}]}
         keyboardType={keyboardType}
         renderCell={({index, symbol, isFocused}) => (
           <View

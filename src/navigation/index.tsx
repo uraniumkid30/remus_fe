@@ -5,34 +5,35 @@ import { AuthScreens } from './AuthStack';
 import { AppScreens } from './AppStack';
 import FlashMessage from 'react-native-flash-message';
 import { RootState, useAppSelector } from '@shared/state/store.ts';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const Stack = createNativeStackNavigator();
 
 const RootNavigator = () => {
-
   const isLoggedIn = useAppSelector<boolean>(
     (state: RootState) => state.auth.isLoggedIn,
   );
+  const hasDoneOnboarding = useAppSelector<boolean>(
+    (state: RootState) => state.appState.hasDoneOnboarding,
+  );
 
-  console.log('ISLOGGEDIN', isLoggedIn);
+  const authInitialRoute = hasDoneOnboarding ? 'SignIn' : 'OnboardingScreens';
 
   return (
     <>
       <NavigationContainer>
         <Stack.Navigator
+          key={isLoggedIn ? 'app' : authInitialRoute}
+          initialRouteName={isLoggedIn ? undefined : authInitialRoute}
           screenOptions={{
             animation: 'slide_from_right',
             animationDuration: 10,
-            contentStyle: { backgroundColor: 'white'},
+            contentStyle: {backgroundColor: 'white'},
             animationTypeForReplace: 'push',
             headerShown: false,
-
-            // customAnimationOnGesture: true,
           }}
         >
           {isLoggedIn
-            ? AppScreens?.map(({ name, component, options }) => (
+            ? AppScreens?.map(({name, component, options}) => (
                 <Stack.Screen
                   key={name}
                   name={name}
@@ -40,7 +41,7 @@ const RootNavigator = () => {
                   options={options}
                 />
               ))
-            : AuthScreens?.map(({ name, component, options }) => (
+            : AuthScreens?.map(({name, component, options}) => (
                 <Stack.Screen
                   key={name}
                   name={name}

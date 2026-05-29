@@ -1,63 +1,59 @@
 import React, {useState} from 'react';
 import {Pressable, View} from 'react-native';
-import {
-  RootState,
-  useAppDispatch,
-  useAppSelector,
-} from '@shared/state/store.ts';
-import PhoneInput from '@shared/components/phone-input';
-import PasswordInput from '@shared/components/password-input';
+import {useAppDispatch} from '@shared/state/store.ts';
 import Text from '@shared/components/text-component';
 import {useNavigation} from '@react-navigation/native';
 import {login} from '@features/auth/slices/authSlice.ts';
 import PrimaryButton from '@shared/components/primary-button';
 import PincodeInput from '@shared/components/pincode-input';
+import {authService} from '@services/authService';
+import StatusBottomSheet from '@shared/components/status-bottom-sheet';
+import {setWallet} from '@features/home/slices/walletSlice';
+import {setProfile} from '@features/profile/slices/profileSlice';
+import {setTier} from '@features/profile/slices/tierSlice';
 
-const PasswordComponent = () => {
-  const user = useAppSelector((state: RootState) => state.auth)?.user;
+interface Props {
+  phoneNumber: string;
+}
+
+const PasswordComponent = ({phoneNumber}: Props) => {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
-  console.log('phone_number', user?.phone_number);
 
-  const [phoneNumber, setPhoneNumber] = useState(user?.phone_number ?? '');
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-
-  const reset = () => {
-    setPassword('');
-    setPhoneNumber('');
-    setIsLoading(false);
-  };
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSignIn = async () => {
-    console.log('logged password and phoneNumber', password, phoneNumber);
-    dispatch(
-      login({
-        user: {
-          name: 'James Iboris',
-        },
-        accessToken:
-          'bjscdjbunjndsn8hu3n8chn8ccn83u892u9i2j3nd8n2d d2ii88jjjnd',
-      }),
-    );
-    reset();
-  };
+    if (!phoneNumber || !password) {
+      setErrorMessage('Please enter your passkey');
+      setErrorVisible(true);
+      return;
+    }
 
-  console.log('test', phoneNumber);
+    try {
+      setIsLoading(true);
+      const response = await authService.login({
+        username: phoneNumber,
+        password,
+      });
+      const data = response.data;
+      dispatch(login({id: data.id, username: data.username, token: data.token}));
+      dispatch(setProfile({...data.profile, qr_image: data.qr?.qr_image}));
+      dispatch(setWallet(data.wallet));
+      dispatch(setTier({current_tier: data.current_tier, next_tier: data.next_tier}));
+      setPassword('');
+    } catch (error: any) {
+      setErrorMessage(error.message);
+      setErrorVisible(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <>
-      {/* <PhoneInput
-        onChangeText={setPhoneNumber}
-        value={phoneNumber}
-        placeholder={'07035467652'}
-      />
-      <PasswordInput
-        onChangeText={setPassword}
-        value={password}
-        placeholder="your passkey..."
-      /> */}
-
       <PincodeInput hidden={true} value={password} setValue={setPassword} />
       <Pressable
         onPress={() => navigation.navigate('ForgotPasskey')}
@@ -70,6 +66,15 @@ const PasswordComponent = () => {
         gradient={true}
         text={isLoading ? 'Loading....' : 'Sign In'}
         handlePress={handleSignIn}
+      />
+
+      <StatusBottomSheet
+        modalVisible={errorVisible}
+        setModalVisible={setErrorVisible}
+        status="failed"
+        statusMessage="Sign In Failed"
+        statusDescription={errorMessage}
+        setAction={() => setErrorVisible(false)}
       />
     </>
   );

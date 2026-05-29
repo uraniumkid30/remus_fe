@@ -1,26 +1,63 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import styles from './styles';
-import { FlatList, Image, Pressable, View } from 'react-native';
+import {FlatList, Image, Pressable, View} from 'react-native';
 import Text from '@shared/components/text-component';
-import { transactionDetails } from '@shared/constants/trannsactionDetails.ts';
+import {ITransactionDetails} from '@shared/constants/trannsactionDetails.ts';
 import TransactionHistoryCard from '@features/home/components/transaction-history-card';
-import { TransactionHistoryImage } from '@assets/images';
-import { dropdown } from '@assets/svgs/SvgConstants.ts';
-import { SvgXml } from 'react-native-svg';
+import {TransactionHistoryImage} from '@assets/images';
+import {dropdown} from '@assets/svgs/SvgConstants.ts';
+import {SvgXml} from 'react-native-svg';
+import {useAppDispatch, useAppSelector} from '@shared/state/store.ts';
+import {walletService, ITransaction} from '@services/walletService';
+import {setTransactions} from '@features/home/slices/transactionSlice';
 
 interface ITransactionHistoryComp {
   source?: 'home' | 'pay';
 }
 
-const TransactionHistoryComponent = ({ source }: ITransactionHistoryComp) => {
+const toDisplayItem = (t: ITransaction): ITransactionDetails => {
+  // credit = money coming in (sender is null / "-")
+  const isCredit = !t.sender || t.sender_user_id === '-';
+  const dateStr = t.transaction_date || t.created_at;
+  return {
+    id: 0,
+    name: t.counterpart_name || t.category?.replace(/_/g, ' ') || 'Transaction',
+    image: '',
+    type: isCredit ? 'Credit' : 'Debit',
+    amount: `₦${parseFloat(t.amount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`,
+    date: new Date(dateStr).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}),
+    description: t.narration || t.category?.replace(/_/g, ' ') || '',
+    status: t.status,
+    charges: t.fee ? `₦${t.fee}` : '₦0.00',
+    total: t.amount,
+    transactionId: t.reference,
+    wallet_id: t.counterpart_wallet_id,
+  };
+};
+
+const TransactionHistoryComponent = ({source}: ITransactionHistoryComp) => {
+  const dispatch = useAppDispatch();
+  const transactions = useAppSelector(state => state.transactions.data);
+
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedInterval, setSelectedInterval] = useState('Today');
 
   const interval = ['Today', 'This week', 'This month', 'This year'];
 
-  const renderItem = ({ item }: any) => {
-    return <TransactionHistoryCard item={item} source={source} />;
-  };
+  useEffect(() => {
+    walletService.getTransactions().then(res => {
+      const raw = res.data as any;
+      // api.ts interceptor unwraps {success, data:[...]} → raw is the array directly
+      const results = Array.isArray(raw) ? raw : raw?.data ?? raw?.results ?? [];
+      dispatch(setTransactions(results));
+    }).catch(() => {});
+  }, [dispatch]);
+
+  const displayItems = transactions.map(toDisplayItem);
+
+  const renderItem = ({item}: {item: ITransactionDetails}) => (
+    <TransactionHistoryCard item={item} source={source} />
+  );
 
   const handleDropdownSelect = (val: string) => {
     setSelectedInterval(val);
@@ -68,12 +105,12 @@ const TransactionHistoryComponent = ({ source }: ITransactionHistoryComp) => {
         </View>
       )}
 
-      {transactionDetails.length > 1 ? (
+      {displayItems.length > 0 ? (
         <FlatList
-          data={transactionDetails}
+          data={displayItems}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
-          keyExtractor={item => item.id.toString()}
+          keyExtractor={(item, index) => item.transactionId || index.toString()}
         />
       ) : (
         <View style={styles.imageContainer}>
