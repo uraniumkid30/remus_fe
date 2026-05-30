@@ -6,8 +6,10 @@ import PageWrapper from '@shared/components/page-wrapper';
 import styles from './styles';
 import InputFieldWithLabel from '@shared/components/input-field-with-label';
 import PrimaryButton from '@shared/components/primary-button';
+import StatusBottomSheet from '@shared/components/status-bottom-sheet';
 import {bankDetailService, IBankDetail} from '@services/bankDetailService';
 import {setDepositAccounts} from '@features/home/slices/bankDetailSlice';
+import {setVerifiedActionMethod} from '@features/payment/paymentSlices/onPaymentVerify.ts';
 import {useAppDispatch, useAppSelector} from '@shared/state/store';
 
 const SelectAssociatedAccountScreen = ({ navigation, route }) => {
@@ -17,6 +19,16 @@ const SelectAssociatedAccountScreen = ({ navigation, route }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedBank, setSelectedBank] = useState<IBankDetail | null>(null);
   const [amount, setAmount] = useState('');
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const isAddMoney = screenType === 'addMoney';
+
+  // Add Money funds from a deposit account; Withdraw pays out to a withdrawal account.
+  const accountPurpose = isAddMoney ? 'deposit' : 'withdrawal';
+  const accounts = depositAccounts.filter(
+    account => account.purpose === accountPurpose,
+  );
 
   useEffect(() => {
     bankDetailService.getDepositAccounts()
@@ -33,8 +45,41 @@ const SelectAssociatedAccountScreen = ({ navigation, route }) => {
   };
 
   const handleConfirmPayment = () => {
-    navigation.navigate('VerifyOptions', { screen: 'money' });
+    if (!amount) {
+      setErrorMessage('Please enter an amount');
+      setErrorVisible(true);
+      return;
+    }
+    if (!selectedBank) {
+      setErrorMessage('Please select an account');
+      setErrorVisible(true);
+      return;
+    }
+
+    // Register the action the Verify button (passkey/biometrics) will run once
+    // the user confirms on the VerifyOptions screen.
+    dispatch(
+      setVerifiedActionMethod(async () => {
+        try {
+          if (isAddMoney) {
+            await bankDetailService.directDebit(selectedBank.id, amount);
+          } else {
+            await bankDetailService.directWithdrawal(selectedBank.id, amount);
+          }
+          navigation.navigate('PendingWithdrawalScreen', {
+            isPayment: isAddMoney,
+            amount,
+          });
+        } catch (error: any) {
+          setErrorMessage(error.message);
+          setErrorVisible(true);
+          navigation.goBack();
+        }
+      }),
+    );
+
     setModalVisible(false);
+    navigation.navigate('VerifyOptions', { screen: 'money' });
   };
   return (
     <>
@@ -52,12 +97,14 @@ const SelectAssociatedAccountScreen = ({ navigation, route }) => {
           </Text>
 
           <ScrollView>
-            {depositAccounts.length === 0 && (
+            {accounts.length === 0 && (
               <Text style={{ color: '#999', textAlign: 'center', marginTop: 20 }}>
-                No deposit accounts found.
+                {isAddMoney
+                  ? 'No deposit accounts found.'
+                  : 'No withdrawal accounts found.'}
               </Text>
             )}
-            {depositAccounts.map(item => (
+            {accounts.map(item => (
               <BankOption
                 key={item.id}
                 icon={bankIcon}
@@ -117,6 +164,15 @@ const SelectAssociatedAccountScreen = ({ navigation, route }) => {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <StatusBottomSheet
+        modalVisible={errorVisible}
+        setModalVisible={setErrorVisible}
+        status="failed"
+        statusMessage={isAddMoney ? 'Add Money Failed' : 'Withdrawal Failed'}
+        statusDescription={errorMessage}
+        setAction={() => setErrorVisible(false)}
+      />
     </>
   );
 };

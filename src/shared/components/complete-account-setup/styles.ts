@@ -8,9 +8,9 @@ const styles = StyleSheet.create({
     // margin: 16,
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: 10,
     // height: 90,
-    marginBottom: 20,
+    marginBottom: 12,
   },
   backgroundImage: {
     justifyContent: 'center',

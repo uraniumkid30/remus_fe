@@ -21,12 +21,15 @@ const Tabs = createBottomTabNavigator();
 export const TabsStackScreens = () => {
   const HomeTabBar = ({ color, size }: { color: string; size: number }) => {
     return (
-      <>
+      <View style={{ alignItems: 'center' }}>
         <HomeIconSvg color={color} />
-        <Text className={`mt-1 text-sm font-[Lato-700] text-[${color}]`}>
+        <Text
+          numberOfLines={1}
+          allowFontScaling={false}
+          className={`mt-1 text-sm font-[Lato-700] text-[${color}]`}>
           Home
         </Text>
-      </>
+      </View>
     );
   };
 
@@ -98,7 +101,13 @@ export const TabsStackScreens = () => {
       initialRouteName="Home">
       <Tabs.Screen
         name="Home"
-        options={{ tabBarIcon: HomeTabBar, headerShown: false }}
+        options={{
+          tabBarIcon: HomeTabBar,
+          headerShown: false,
+          // Default icon slot is only 31px wide and clips the "Home" label;
+          // widen it and allow overflow so the full label renders.
+          tabBarIconStyle: { width: 70, overflow: 'visible' },
+        }}
         component={HomeScreen}
       />
       <Tabs.Screen

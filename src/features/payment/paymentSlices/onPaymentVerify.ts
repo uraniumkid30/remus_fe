@@ -1,7 +1,7 @@
 import {createSlice} from '@reduxjs/toolkit';
 
 interface IPaymentVerifiedMethod {
-  action: (() => void) | null,
+  action: ((pin: string) => void) | null,
   navigateToRoute: string | null
 }
 

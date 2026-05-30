@@ -40,7 +40,7 @@ const WithrawFunds = ({navigation}) => {
     try {
       setIsLoading(true);
       await bankDetailService.directWithdrawal(activeAccount.id, amount);
-      navigation.navigate('PendingWithdrawalScreen');
+      navigation.navigate('PendingWithdrawalScreen', {amount});
     } catch (error: any) {
       setErrorMessage(error.message);
       setErrorVisible(true);

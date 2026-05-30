@@ -20,7 +20,19 @@ const TransactionHistoryCard = ({ item, source }: ITransactionCard) => {
     if (source === 'pay'){
       navigation.navigate('UploadQrCode', {isPayment: true, details: item});
     } else {
-      //   go to receipts page
+      navigation.navigate('Receipt', {
+        title: 'Receipt',
+        name: item?.name,
+        date: item?.date,
+        time: '',
+        amount: item?.amount,
+        transactionId: item?.transactionId,
+        status: item?.status,
+        charges: item?.charges,
+        description: item?.description,
+        total: item?.total,
+        type: item?.type,
+      });
     }
   }
 

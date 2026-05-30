@@ -39,7 +39,14 @@ const PasswordComponent = ({phoneNumber}: Props) => {
         password,
       });
       const data = response.data;
-      dispatch(login({id: data.id, username: data.username, token: data.token}));
+      dispatch(
+        login({
+          id: data.id,
+          username: data.username,
+          token: data.tokens?.access,
+          refreshToken: data.tokens?.refresh,
+        }),
+      );
       dispatch(setProfile({...data.profile, qr_image: data.qr?.qr_image}));
       dispatch(setWallet(data.wallet));
       dispatch(setTier({current_tier: data.current_tier, next_tier: data.next_tier}));

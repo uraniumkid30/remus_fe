@@ -14,8 +14,7 @@ const VerifyPINComponent = () => {
   const onVerified = useAppSelector((store: RootState) => store.onPaymentVerify?.action);
 
   const handleVerifyPin = () => {
-    console.log('PIN: ', pin);
-    onVerified ? onVerified() : console.log("Verified method not found")
+    onVerified ? onVerified(pin) : console.log('Verified method not found');
   };
 
   return (

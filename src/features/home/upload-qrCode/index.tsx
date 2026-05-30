@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, View } from 'react-native';
 import styles from './styles';
 import Text from '@shared/components/text-component';
 import PageWrapper from '@shared/components/page-wrapper';
@@ -15,9 +15,11 @@ import { useAppDispatch } from '@shared/state/store.ts';
 import QrScanner from '@shared/components/qr-scanner';
 import { setVerifiedActionMethod } from '@features/payment/paymentSlices/onPaymentVerify.ts';
 import { walletService, QrEnquiryResponse } from '@services/walletService';
-import { beneficiaryService } from '@services/beneficiaryService';
+import { beneficiaryService, mapBeneficiary } from '@services/beneficiaryService';
+import { addBeneficiary } from '@features/home/slices/beneficiarySlice';
 import {
   DocumentPickerResponse,
+  keepLocalCopy,
   pick,
   types,
 } from '@react-native-documents/picker';
@@ -30,11 +32,21 @@ const UploadQrCode = ({ navigation, route }) => {
   const isCamera = route?.params?.isCamera;
   const existingDetails = route?.params?.details;
 
-  const [walletId, setWalletId] = useState<string>(existingDetails?.wallet_id || '');
+  // Paying a saved beneficiary that carries a QR code: we run the same enquiry
+  // the live scanner does, using the beneficiary's code.
+  const beneficiaryCode = isPayment ? existingDetails?.code : undefined;
+  const hasBeneficiaryCode = !!beneficiaryCode;
+
+  const [walletId, setWalletId] = useState<string>(
+    beneficiaryCode || existingDetails?.wallet_id || '',
+  );
   const [userDetails, setUserDetails] = useState<QrEnquiryResponse | null>(null);
   const [accountConfirmed, setAccountConfirmed] = useState(!!existingDetails);
-  const [enquiryLoading, setEnquiryLoading] = useState(false);
-  const [enquirySuccess, setEnquirySuccess] = useState(!!existingDetails);
+  const [enquiryLoading, setEnquiryLoading] = useState(hasBeneficiaryCode);
+  // When we have a code we must wait for the enquiry to confirm success.
+  const [enquirySuccess, setEnquirySuccess] = useState(
+    !!existingDetails && !hasBeneficiaryCode,
+  );
   const [amount, setAmount] = useState(existingDetails?.amount || '');
   const [description, setDescription] = useState('');
   const [uploadedFile, setUploadedFile] = useState<DocumentPickerResponse | null>(null);
@@ -43,9 +55,20 @@ const UploadQrCode = ({ navigation, route }) => {
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const recipientName = userDetails
-    ? `${userDetails.user.first_name ?? ''} ${userDetails.user.last_name ?? ''}`.trim()
-    : '';
+  const recipientName = useMemo(() => {
+    if (userDetails) {
+      const {first_name, last_name, email, phone_no} = userDetails.user;
+      const fullName = `${first_name ?? ''} ${last_name ?? ''}`.trim();
+      return fullName || email || phone_no || '';
+    }
+    // Coming from a saved beneficiary (no enquiry performed).
+    return existingDetails?.name || '';
+  }, [userDetails, existingDetails]);
+
+  const transactionCardData = useMemo(() => {
+    const tx = userDetails?.transaction_id;
+    return [tx?.reference ?? '—', tx?.status ?? '—', '—'];
+  }, [userDetails]);
 
   const buttonText = useMemo(() => {
     if (isSubmitLoading) return 'Processing...';
@@ -57,7 +80,10 @@ const UploadQrCode = ({ navigation, route }) => {
     setEnquiryLoading(true);
     setAccountConfirmed(true);
     try {
-      const res = await walletService.qrEnquiry({code: id});
+      const res = await walletService.qrEnquiry({
+        code: id,
+        enquiry_type: isPayment ? 'transaction' : 'beneficiary',
+      });
       setUserDetails(res.data);
       setEnquirySuccess(true);
     } catch {
@@ -68,20 +94,67 @@ const UploadQrCode = ({ navigation, route }) => {
     }
   };
 
+  // Paying a beneficiary by their saved QR code: kick off the enquiry on mount
+  // so it lands on the same confirmation/payment flow as a scanned code.
+  useEffect(() => {
+    if (hasBeneficiaryCode && beneficiaryCode) {
+      lookupWallet(beneficiaryCode);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openFilePicker = async () => {
     try {
       const result = await pick({ allowMultiSelection: false, type: [types.images] });
-      setUploadedFile(result[0]);
+      const file = result[0];
+      setUploadedFile(file);
+      // Decode straight away so the upload flow behaves like the live scanner:
+      // pick -> read the QR -> look up the wallet automatically.
+      handleDecodeUploadedQr(file);
     } catch (err) {
       console.log('Picker error:', err);
     }
   };
 
-  const handleDecodeUploadedQr = async () => {
-    if (!uploadedFile) { return; }
+  const handleDecodeUploadedQr = async (file = uploadedFile) => {
+    if (!file) { return; }
     try {
       setIsSubmitLoading(true);
-      const barcodes = await BarcodeScanning.scan(uploadedFile.uri);
+
+      // The picker returns a content:// (Android) or security-scoped file://
+      // (iOS) URI that ML Kit's native image loader can't reliably open.
+      // Copy it into the app's cache first so we scan a stable local file.
+      let scanUri = file.uri;
+      try {
+        const [copy] = await keepLocalCopy({
+          files: [
+            {
+              uri: file.uri,
+              fileName: file.name ?? `qr-${Date.now()}.jpg`,
+            },
+          ],
+          destination: 'cachesDirectory',
+        });
+        if (copy.status === 'success') {
+          scanUri = copy.localUri;
+        }
+      } catch (copyErr) {
+        console.log('keepLocalCopy error:', copyErr);
+      }
+
+      // iOS loads the image via [NSURL URLWithString:], which needs a file://
+      // scheme and percent-encoded path; bare paths/spaces silently return nil.
+      if (Platform.OS === 'ios') {
+        if (!scanUri.startsWith('file://')) {
+          scanUri = `file://${scanUri}`;
+        }
+        scanUri = encodeURI(scanUri);
+      }
+
+      console.log('Scanning QR from:', scanUri);
+      const barcodes = await BarcodeScanning.scan(scanUri);
+      console.log('Barcodes found:', barcodes);
+
       if (!barcodes.length || !barcodes[0].value) {
         setErrorMessage('No QR code found in this image');
         setErrorVisible(true);
@@ -90,7 +163,8 @@ const UploadQrCode = ({ navigation, route }) => {
       const scannedId = barcodes[0].value;
       setWalletId(scannedId);
       lookupWallet(scannedId);
-    } catch {
+    } catch (err) {
+      console.log('QR decode error:', err);
       setErrorMessage('Could not read the image. Please try another file.');
       setErrorVisible(true);
     } finally {
@@ -106,11 +180,37 @@ const UploadQrCode = ({ navigation, route }) => {
         return;
       }
       dispatch(
-        setVerifiedActionMethod(async () => {
+        setVerifiedActionMethod(async (pin: string) => {
           try {
             setIsSubmitLoading(true);
-            await walletService.qrPayment({ amount, code: walletId });
-            navigation.navigate('PendingWithdrawalScreen', { isPayment: true });
+            let transaction;
+            if (existingDetails && !hasBeneficiaryCode) {
+              // Legacy beneficiary without a QR code: fall back to a direct
+              // wallet-to-wallet transfer.
+              const {data} = await walletService.transfer({
+                amount,
+                receiver_wallet_id:
+                  existingDetails.receiver_wallet_id ?? existingDetails.wallet_id,
+              });
+              transaction = data;
+            } else {
+              // Paying a scanned/uploaded QR code, or a beneficiary by their
+              // saved code — both go through the enquiry + qrPayment flow.
+              const {data} = await walletService.qrPayment({
+                amount,
+                code: walletId,
+                transaction_id: userDetails?.transaction_id?.id,
+                transaction_pin: pin,
+              });
+              transaction = data;
+            }
+            navigation.navigate('PendingWithdrawalScreen', {
+              isPayment: true,
+              transaction,
+              recipientName,
+              description,
+              amount,
+            });
           } catch (error: any) {
             setErrorMessage(error.message);
             setErrorVisible(true);
@@ -123,7 +223,8 @@ const UploadQrCode = ({ navigation, route }) => {
     } else {
       try {
         setIsSubmitLoading(true);
-        await beneficiaryService.addBeneficiary({ code: walletId });
+        const {data} = await beneficiaryService.addBeneficiary({ code: walletId });
+        dispatch(addBeneficiary(mapBeneficiary(data)));
         setSuccessVisible(true);
       } catch (error: any) {
         setErrorMessage(error.message);
@@ -153,14 +254,9 @@ const UploadQrCode = ({ navigation, route }) => {
 
     return (
       <>
-        <QrScanResultComponent
-          status={enquirySuccess}
-          name={recipientName || undefined}
-          image={userDetails?.qr.qr_image}
-        />
-
         {enquirySuccess && isPayment && (
           <>
+            <View className="h-6" />
             <Text className="text-center mb-3">Complete form to proceed</Text>
             <InputFieldWithLabel
               keyboardType="numeric"
@@ -170,7 +266,7 @@ const UploadQrCode = ({ navigation, route }) => {
               label="Amount to send"
               currency="₦"
             />
-            <TransactionDetailsCard data={['Rem308427', 'Unpaid', 'N 50']} />
+            <TransactionDetailsCard data={transactionCardData} />
             <NameInput
               value={description}
               placeholder="Add description (Optional)"
@@ -179,6 +275,8 @@ const UploadQrCode = ({ navigation, route }) => {
             />
           </>
         )}
+
+        <View className="flex-1" />
 
         {enquirySuccess ? (
           <PrimaryButton gradient text={buttonText} handlePress={handleConfirm} />
@@ -232,14 +330,20 @@ const UploadQrCode = ({ navigation, route }) => {
       {uploadedFile && (
         <View>
           <View style={styles.accountConfirmed}>
-            <SvgXml xml={roundTick} />
-            <Text style={styles.accoutConfirmedText}>Image uploaded</Text>
+            {isSubmitLoading ? (
+              <ActivityIndicator size="small" color="#0099FF" />
+            ) : (
+              <SvgXml xml={roundTick} />
+            )}
+            <Text style={styles.accoutConfirmedText}>
+              {isSubmitLoading ? 'Reading QR code…' : 'Image uploaded'}
+            </Text>
           </View>
           <View className="h-7" />
           <PrimaryButton
             gradient
-            text={isSubmitLoading ? 'Reading QR...' : isPayment ? 'Confirm payment' : 'Confirm Beneficiary'}
-            handlePress={handleDecodeUploadedQr}
+            text={isSubmitLoading ? 'Reading QR...' : 'Scan QR code'}
+            handlePress={() => handleDecodeUploadedQr()}
           />
         </View>
       )}
@@ -267,13 +371,27 @@ const UploadQrCode = ({ navigation, route }) => {
         }
         leftContent={<Text className="underline">Need help?</Text>}
       >
-        <ScrollView className="p-1" showsVerticalScrollIndicator={false}>
-          {accountConfirmed
-            ? renderConfirmedDetails()
-            : isCamera
-            ? renderScanner()
-            : renderUploadBox()}
-        </ScrollView>
+        <>
+          {accountConfirmed && !enquiryLoading && (
+            <View className="-mt-8">
+              <QrScanResultComponent
+                status={enquirySuccess}
+                name={recipientName || undefined}
+                image={userDetails?.qr.qr_image}
+              />
+            </View>
+          )}
+          <ScrollView
+            className="flex-1 p-1"
+            contentContainerStyle={{flexGrow: 1}}
+            showsVerticalScrollIndicator={false}>
+            {accountConfirmed
+              ? renderConfirmedDetails()
+              : isCamera
+              ? renderScanner()
+              : renderUploadBox()}
+          </ScrollView>
+        </>
       </PageWrapper>
 
       <StatusBottomSheet

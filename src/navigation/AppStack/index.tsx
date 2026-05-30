@@ -1,6 +1,7 @@
 import {TabsStackScreens} from '@navigation/Tabs';
 import TransactionHistoryScreen from '@features/transaction_history/transaction-history-screen';
 import AddBeneficiary from '@features/home/add-beneficiary';
+import AllBeneficiaries from '@features/home/all-beneficiaries';
 import UploadQrCode from '@features/home/upload-qrCode';
 import Receipt from '@features/payment/receipt';
 import CompleteRegistrationScreen from '@features/complete_profile/complete-registration';
@@ -25,6 +26,7 @@ import RequestPaymentScreen from '@features/home/request-payment-screen';
 import QRCodeGenerated from '@features/home/qr-code-generated';
 import UpgradeTierScreen from '@features/profile/upgrade-tier';
 import EditProileScreen from '@features/profile/edit-profile';
+import SetTransactionPin from '@features/profile/set-transaction-pin';
 import LinkNin from '@features/profile/link-nin';
 import SettingsScreen from '@features/settings/settings-screen';
 import EditLanguageScreen from '@features/settings/edit-language-screen';
@@ -45,6 +47,7 @@ export const AppScreens = [
   { name: 'Tabs', component: TabsStackScreens, options: {headerShown:false} },
   { name: 'TransactionHistory', component: TransactionHistoryScreen, options: {headerShown:false} },
   { name: 'AddBeneficiary', component: AddBeneficiary, options: {headerShown:false} },
+  { name: 'AllBeneficiaries', component: AllBeneficiaries, options: {headerShown:false} },
   { name: 'UploadQrCode', component: UploadQrCode, options: {headerShown:false} },
   { name: 'Receipt', component: Receipt, options: {headerShown:false} },
   { name: 'CompleteRegistrationScreen', component: CompleteRegistrationScreen, options: {headerShown:false} },
@@ -69,6 +72,7 @@ export const AppScreens = [
   { name: 'QRCodeGenerated', component: QRCodeGenerated, options: {headerShown:false} },
   { name: 'UpgradeTierScreen', component: UpgradeTierScreen, options: {headerShown:false} },
   { name: 'EditProileScreen', component: EditProileScreen, options: {headerShown:false} },
+  { name: 'SetTransactionPin', component: SetTransactionPin, options: {headerShown:false} },
   { name: 'LinkNin', component: LinkNin, options: {headerShown:false} },
   { name: 'SettingsScreen', component: SettingsScreen, options: {headerShown:false} },
   { name: 'EditLanguageScreen', component: EditLanguageScreen, options: {headerShown:false} },

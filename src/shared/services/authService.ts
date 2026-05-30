@@ -18,8 +18,22 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface AuthTokens {
+  access: string;
+  refresh: string;
+}
+
+export interface RefreshTokenPayload {
+  refresh: string;
+}
+
+export interface RefreshTokenResponse {
+  access: string;
+  refresh?: string;
+}
+
 export interface LoginResponse {
-  token: string;
+  tokens: AuthTokens;
   id: string;
   username: string;
   profile: {
@@ -137,6 +151,7 @@ export interface UpdateProfilePayload {
     date_of_birth: string;
     gender: string;
     address: string;
+    transaction_pin: string;
   }>;
 }
 
@@ -150,6 +165,12 @@ export const authService = {
   login: (payload: LoginPayload) =>
     axiosInstance.post<LoginResponse>(ENDPOINTS.auth.login, payload),
 
+  refreshToken: (payload: RefreshTokenPayload) =>
+    axiosInstance.post<RefreshTokenResponse>(
+      ENDPOINTS.auth.refreshToken,
+      payload,
+    ),
+
   getProfile: () =>
     axiosInstance.get<ProfileResponse>(ENDPOINTS.auth.profile),
 
@@ -161,4 +182,15 @@ export const authService = {
 
   updateProfile: (payload: UpdateProfilePayload) =>
     axiosInstance.patch<ProfileResponse>(ENDPOINTS.auth.profile, payload),
+
+  uploadImage: (payload: {uri: string; email: string; fileName?: string; type?: string}) => {
+    const formData = new FormData();
+    formData.append('file', {
+      uri: payload.uri,
+      name: payload.fileName || `profile-${Date.now()}.jpg`,
+      type: payload.type || 'image/jpeg',
+    } as any);
+    formData.append('email', payload.email);
+    return axiosInstance.post(ENDPOINTS.auth.uploadImage, formData);
+  },
 };

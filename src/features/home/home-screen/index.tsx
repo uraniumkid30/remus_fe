@@ -1,4 +1,5 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import styles from './styles';
 import {
   FlatList,
@@ -24,10 +25,9 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import {useAppDispatch, useAppSelector} from '@shared/state/store.ts';
-import {dashboardService} from '@services/dashboardService';
-import {setWallet} from '@features/home/slices/walletSlice';
-import {beneficiaryService} from '@services/beneficiaryService';
+import {beneficiaryService, extractBeneficiaries} from '@services/beneficiaryService';
 import {setBeneficiaries} from '@features/home/slices/beneficiarySlice';
+import {refreshWallet} from '@features/home/slices/walletSlice';
 
 const fundOptions = [
   {
@@ -61,21 +61,18 @@ const HomeScreen = ({ navigation }) => {
     setModalVisible(true);
   };
 
-  useEffect(() => {
-    // dashboardService.getDashboard().then(res => {
-    //   if (res.data?.wallet) {
-    //     dispatch(setWallet(res.data.wallet));
-    //   }
-    // }).catch(() => {});
-
-    beneficiaryService
-      .getBeneficiaries()
-      .then(res => {
-        console.log("RESPONSE", res.data);
-        dispatch(setBeneficiaries(res.data));
-      })
-      .catch(() => {});
-  }, [dispatch]);
+  // Refetch on focus so the dashboard reflects changes made elsewhere:
+  // the balance after a transfer/withdrawal/top-up/payment, and beneficiaries
+  // added in the add-beneficiary flow.
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(refreshWallet());
+      beneficiaryService
+        .getBeneficiaries()
+        .then(res => dispatch(setBeneficiaries(extractBeneficiaries(res.data))))
+        .catch(() => {});
+    }, [dispatch]),
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-[#FBFDFF]">
@@ -84,7 +81,7 @@ const HomeScreen = ({ navigation }) => {
         <HomeHeader />
         <WalletCard />
         <CompleteAccountSetup />
-        <View className="flex-row mb-5 justify-evenly items-center">
+        <View className="flex-row mb-2 justify-evenly items-center">
           <AddFundCard
             onPress={() => {
               navigation.navigate('SelectAssociatedAccountScreen', {screen: 'addMoney'});
@@ -94,13 +91,13 @@ const HomeScreen = ({ navigation }) => {
           <WithdrawCard />
           <RequestPayment />
         </View>
-        <View className="my-3">
+        <View className="mt-2 mb-3">
           <View>
             <View className="justify-between items-center flex-row">
               <Text className="font-[Lato] text-base text-[#000915]">
                 Beneficiaries
               </Text>
-              <Pressable>
+              <Pressable onPress={() => navigation.navigate('AllBeneficiaries')}>
                 <Text className="text-[#09f] text-base font-[Lato]">
                   See all
                 </Text>
@@ -122,7 +119,7 @@ const HomeScreen = ({ navigation }) => {
               </Text>
             </Pressable>
             {beneficiariesData.map(b => {
-              const displayName = (b.name ?? `${b.first_name ?? ''} ${b.last_name ?? ''}`.trim()) || 'Unknown';
+              const displayName = (b.first_name?.trim() || b.last_name?.trim() || b.name?.trim()) || 'Unknown';
               return (
                 <View
                   key={b.id}

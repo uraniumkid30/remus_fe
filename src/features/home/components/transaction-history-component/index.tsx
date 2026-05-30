@@ -8,16 +8,15 @@ import {TransactionHistoryImage} from '@assets/images';
 import {dropdown} from '@assets/svgs/SvgConstants.ts';
 import {SvgXml} from 'react-native-svg';
 import {useAppDispatch, useAppSelector} from '@shared/state/store.ts';
-import {walletService, ITransaction} from '@services/walletService';
+import {walletService, ITransaction, isCreditTransaction} from '@services/walletService';
 import {setTransactions} from '@features/home/slices/transactionSlice';
 
 interface ITransactionHistoryComp {
   source?: 'home' | 'pay';
 }
 
-const toDisplayItem = (t: ITransaction): ITransactionDetails => {
-  // credit = money coming in (sender is null / "-")
-  const isCredit = !t.sender || t.sender_user_id === '-';
+const toDisplayItem = (t: ITransaction, currentUserId?: string | null): ITransactionDetails => {
+  const isCredit = isCreditTransaction(t, currentUserId);
   const dateStr = t.transaction_date || t.created_at;
   return {
     id: 0,
@@ -38,6 +37,7 @@ const toDisplayItem = (t: ITransaction): ITransactionDetails => {
 const TransactionHistoryComponent = ({source}: ITransactionHistoryComp) => {
   const dispatch = useAppDispatch();
   const transactions = useAppSelector(state => state.transactions.data);
+  const currentUserId = useAppSelector(state => state.auth.id);
 
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedInterval, setSelectedInterval] = useState('Today');
@@ -53,7 +53,7 @@ const TransactionHistoryComponent = ({source}: ITransactionHistoryComp) => {
     }).catch(() => {});
   }, [dispatch]);
 
-  const displayItems = transactions.map(toDisplayItem);
+  const displayItems = transactions.map(t => toDisplayItem(t, currentUserId));
 
   const renderItem = ({item}: {item: ITransactionDetails}) => (
     <TransactionHistoryCard item={item} source={source} />

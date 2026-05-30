@@ -6,6 +6,7 @@ import {
   chevronArrowRight,
   linkNinIcon,
   logoutIcon,
+  passKeyIcon,
   privacyPolicyIcon,
   profileShareIcon,
   profileTransactionHistoryIcon,
@@ -133,6 +134,14 @@ const ProfileScreen = ({ navigation }) => {
               rightIcon={<SvgXml xml={chevronArrowRight} />}
               onPress={() => {
                 navigation.navigate('LinkNin');
+              }}
+            />
+            <ProfileOption
+              leftIcon={<SvgXml xml={passKeyIcon} />}
+              label={'Set Transaction Pin'}
+              rightIcon={<SvgXml xml={chevronArrowRight} />}
+              onPress={() => {
+                navigation.navigate('SetTransactionPin');
               }}
             />
           </View>

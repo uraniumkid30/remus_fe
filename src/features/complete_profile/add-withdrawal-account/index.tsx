@@ -12,6 +12,12 @@ import {useAppDispatch} from '@shared/state/store';
 const AddWithdrawalAccount = ({navigation, route}) => {
   const dispatch = useAppDispatch();
   const type = route?.params?.type;
+
+  // Purpose can be passed explicitly; otherwise infer it: the beneficiary flow
+  // adds deposit accounts, every other entry point adds withdrawal accounts.
+  const purpose: 'deposit' | 'withdrawal' =
+    route?.params?.purpose ??
+    (type === 'beneficiary' ? 'deposit' : 'withdrawal');
   const [banks, setBanks] = useState<IBankListItem[]>([]);
   const [selectedBank, setSelectedBank] = useState<{label: string; value: string}>({label: 'Select a bank', value: ''});
   const [accountNumber, setAccountNumber] = useState('');
@@ -64,7 +70,7 @@ const AddWithdrawalAccount = ({navigation, route}) => {
         payment_provider: 'paystack',
         account_type: 'normal',
         currency: 'NGN',
-        purpose: type === 'beneficiary' ? 'deposit' : 'withdrawal',
+        purpose,
       });
       setSuccessVisible(true);
     } catch (error: any) {
