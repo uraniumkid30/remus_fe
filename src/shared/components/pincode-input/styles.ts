@@ -6,14 +6,13 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     cellContainer: {
-        columnGap: 24,
+        columnGap: 14,
         justifyContent: 'center',
     },
     cellRoot: {
         height: 64,
-        // flex: 1,
-        width: 64,
-        flexShrink: 0,
+        flex: 1,
+        maxWidth: 72,
         justifyContent: 'center',
         alignItems: 'center',
         borderColor: palette.inputBorderInactive,

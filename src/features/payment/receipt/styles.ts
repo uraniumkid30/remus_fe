@@ -88,6 +88,25 @@ const styles = StyleSheet.create({
     elevation: 3,
     marginTop: 40,
   },
+  // Capture area for the downloaded image. The avatar block is absolutely
+  // positioned above the card (top: -40), so the wrapper adds top padding to
+  // keep it fully in frame with a little breathing room above it.
+  captureArea: {
+    backgroundColor: '#F8FAFC',
+    paddingTop: 16,
+  },
+  // Lets the receipt + share button scroll so the whole screen stays viewable
+  // on smaller devices.
+  scrollArea: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 30,
+  },
+  shareButtonWrap: {
+    marginTop: 24,
+  },
   name: {
     fontSize: 24,
     fontFamily: 'Lato-Bold',

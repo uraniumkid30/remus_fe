@@ -4,18 +4,18 @@ import { StyleSheet } from "react-native";
 const styles = StyleSheet.create({
     modalContainer: {
       paddingHorizontal: 40,
-      paddingTop: 10,
+      // paddingTop: 10,
       paddingBottom: 20
         // padding: 20,
       },
       submodalContainer: {
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: 50
+        marginTop: 10
         // padding: 20,
       },
       successmodalText: {
-        fontSize: 30,
+        fontSize: 28,
         textAlign: 'center',
         // marginVertical: 5,
         color: palette.text,
@@ -36,9 +36,9 @@ const styles = StyleSheet.create({
         fontFamily: 'Lato-Bold',
       },
       failedmodalText: {
-        fontSize: 32,
+        fontSize: 28,
         textAlign: 'center',
-        // marginVertical: 5,
+        marginBottom: 12,
         color: palette.notification,
         fontFamily: 'Lato-Bold',
       },
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
         textDecorationLine: "underline",
       },
       imageSize:{
-        width: 150,
-        height: 150
+        width: 120,
+        height: 120
       },
 })
 export default styles;

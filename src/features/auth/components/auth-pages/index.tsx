@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
 import styles from './styles';
-import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import AuthHeader from '@features/auth/components/auth_header';
 import AuthFooter from '@features/auth/components/auth-footer';
 
@@ -27,7 +27,7 @@ export interface IAuthPages {
 
 const AuthPages = ({ children, type }: IAuthPages) => {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
       <AuthHeader type={type} />
       {children}
       {type !== 'forgotPasskey' &&
@@ -39,7 +39,7 @@ const AuthPages = ({ children, type }: IAuthPages) => {
         type !== 'passKeySet' &&
         type !== 'passKeyChange' &&
         type !== 'verifyFace' && <AuthFooter type={type} />}
-    </View>
+    </SafeAreaView>
   );
 };
 

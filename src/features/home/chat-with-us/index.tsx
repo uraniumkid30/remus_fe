@@ -25,6 +25,7 @@ import {
   Alert,
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './styles';
 import Sound from 'react-native-nitro-sound';
 import EmojiPicker from 'rn-emoji-keyboard';
@@ -749,7 +750,7 @@ const ChatScreen = ({ navigation }) => {
   const groupedMessages = groupMessagesByDate(sortedChatMessages);
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View>
         <ChatHeader navigation={navigation} screenType={screenType} />
         {/* <View style={styles.todayContainer}>
@@ -947,7 +948,7 @@ const ChatScreen = ({ navigation }) => {
         enableSearchBar
         enableRecentlyUsed
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

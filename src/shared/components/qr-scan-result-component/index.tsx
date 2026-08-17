@@ -18,8 +18,12 @@ const QrScanResultComponent: FC<IQrScanResultComponent> = ({status = false, name
   return (
     <View className={'flex align-center w-full'}>
       <View className={'bg-white flex flex-row  justify-center self-center rounded-2xl w-60 h-56'}>
-        {status && <SvgXml xml={smallRemusLogo} style={styles.absolute}/>}
-        <Image source={QRCodeImage} height={196} width={196} className={'my-auto'}/>
+        {status && (
+          <View style={styles.absolute} pointerEvents="none">
+            <SvgXml xml={smallRemusLogo} />
+          </View>
+        )}
+        <Image source={image ? {uri: image} : QRCodeImage} height={196} width={196} className={'my-auto'}/>
       </View>
       <View className={'h-3'}/>
 

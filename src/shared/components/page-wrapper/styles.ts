@@ -1,4 +1,4 @@
-import {Dimensions, Platform, StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import {palette} from '@styles/palette.ts';
 
 const U_SHAPE_HEIGHT = 230;
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingTop: Platform.OS === 'ios' ? 0 : 20,
+        paddingTop: 0,
         paddingHorizontal: 20,
     },
 });

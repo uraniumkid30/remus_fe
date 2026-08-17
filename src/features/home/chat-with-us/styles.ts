@@ -5,7 +5,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: 'white',
-    paddingTop: 20,
   },
   chatList: {
     paddingBottom: 50,

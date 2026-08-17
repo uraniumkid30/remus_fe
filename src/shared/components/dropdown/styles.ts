@@ -29,6 +29,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     marginTop: 10,
     width: '100%',
+    maxHeight: 220,
     elevation: 4,
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,

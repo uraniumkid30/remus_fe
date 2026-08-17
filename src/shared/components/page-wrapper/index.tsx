@@ -1,6 +1,7 @@
 import React, {ReactElement} from 'react';
 import styles from './styles';
-import {Pressable, SafeAreaView, StatusBar, View} from 'react-native';
+import {Pressable, StatusBar, View} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {palette} from '@styles/palette.ts';
 import {SvgXml} from 'react-native-svg';
 import {blackBackArrow} from '@assets/svgs/SvgConstants.ts';
@@ -28,7 +29,7 @@ const PageWrapper = ({
   const navigation = useNavigation();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar
         backgroundColor={palette.lightBlueBg}
         barStyle={'dark-content'}

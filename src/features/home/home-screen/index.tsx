@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, {useCallback, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import styles from './styles';
 import {
   FlatList,
@@ -23,27 +24,10 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-
-const beneficiaries = [
-  'Mary',
-  'Deola',
-  'John',
-  'Nifemi',
-  'Aluko',
-  'Damola',
-  'Mary',
-  'Deola',
-  'John',
-  'Nifemi',
-  'Aluko',
-  'Aniyi',
-  'Mary',
-  'Deola',
-  'John',
-  'Nifemi',
-  'Aderonmu',
-  'Aniyi',
-];
+import {useAppDispatch, useAppSelector} from '@shared/state/store.ts';
+import {beneficiaryService, extractBeneficiaries} from '@services/beneficiaryService';
+import {setBeneficiaries} from '@features/home/slices/beneficiarySlice';
+import {refreshWallet} from '@features/home/slices/walletSlice';
 
 const fundOptions = [
   {
@@ -68,11 +52,27 @@ const fundOptions = [
 
 const HomeScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const dispatch = useAppDispatch();
+  const beneficiariesData = useAppSelector(state => state.beneficiaries.results ?? []);
+  console.log("Beneficiaries", beneficiariesData);
 
   const [modalVisible, setModalVisible] = useState(false);
   const handleOpenBottomSheet = () => {
     setModalVisible(true);
   };
+
+  // Refetch on focus so the dashboard reflects changes made elsewhere:
+  // the balance after a transfer/withdrawal/top-up/payment, and beneficiaries
+  // added in the add-beneficiary flow.
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(refreshWallet());
+      beneficiaryService
+        .getBeneficiaries()
+        .then(res => dispatch(setBeneficiaries(extractBeneficiaries(res.data))))
+        .catch(() => {});
+    }, [dispatch]),
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-[#FBFDFF]">
@@ -81,7 +81,7 @@ const HomeScreen = ({ navigation }) => {
         <HomeHeader />
         <WalletCard />
         <CompleteAccountSetup />
-        <View className="flex-row mb-5 justify-evenly items-center">
+        <View className="flex-row mb-2 justify-evenly items-center">
           <AddFundCard
             onPress={() => {
               navigation.navigate('SelectAssociatedAccountScreen', {screen: 'addMoney'});
@@ -91,13 +91,13 @@ const HomeScreen = ({ navigation }) => {
           <WithdrawCard />
           <RequestPayment />
         </View>
-        <View className="my-3">
+        <View className="mt-2 mb-3">
           <View>
             <View className="justify-between items-center flex-row">
               <Text className="font-[Lato] text-base text-[#000915]">
                 Beneficiaries
               </Text>
-              <Pressable>
+              <Pressable onPress={() => navigation.navigate('AllBeneficiaries')}>
                 <Text className="text-[#09f] text-base font-[Lato]">
                   See all
                 </Text>
@@ -118,18 +118,21 @@ const HomeScreen = ({ navigation }) => {
                 Add
               </Text>
             </Pressable>
-            {beneficiaries.map((val, index) => (
-              <View
-                key={val + index}
-                className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]"
-              >
-                <Pressable>
-                  <Text className="font-[Lato-700] font-bold text-xs">
-                    {val}
-                  </Text>
-                </Pressable>
-              </View>
-            ))}
+            {beneficiariesData.map(b => {
+              const displayName = (b.first_name?.trim() || b.last_name?.trim() || b.name?.trim()) || 'Unknown';
+              return (
+                <View
+                  key={b.id}
+                  className="py-0 items-center justify-center px-3 mr-2 rounded-3xl bg-[#EEF7FD]"
+                >
+                  <Pressable>
+                    <Text className="font-[Lato-700] font-bold text-xs">
+                      {displayName}
+                    </Text>
+                  </Pressable>
+                </View>
+              );
+            })}
           </ScrollView>
         </View>
         <TransactionHistoryComponent source={'home'} />

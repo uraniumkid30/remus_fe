@@ -11,7 +11,11 @@
       "@features/*": ["features/*"],
       "@shared/*": ["shared/*"],
       "@navigation/*": ["navigation/*"],
-      "@styles/*": ["styles/*"]
+      "@styles/*": ["styles/*"],
+      "@services/*": ["shared/services/*"],
+      "@components/*": ["shared/components/*"],
+      "@state/*": ["shared/state/*"],
+      "@constants/*": ["shared/constants/*"]
     }
   },
   "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]

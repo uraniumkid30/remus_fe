@@ -10,6 +10,7 @@ export interface ITransactionDetails {
   charges?: string
   total?: string
   transactionId?: string
+  wallet_id?: string
 }
 
 export const transactionDetails: ITransactionDetails[] = [

@@ -22,6 +22,12 @@ const styles = StyleSheet.create({
       height: "100%",
       resizeMode: "cover",
     },
+    uploadingOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: "rgba(0,0,0,0.35)",
+      justifyContent: "center",
+      alignItems: "center",
+    },
     cameraIcon: {
         position: "absolute",
         top: 75,
